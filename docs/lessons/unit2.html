@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buổi 3: Chiến Thuật Quy Nạp & Game Hóa - Tiếng Anh 10 (29 Slides)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    input {
+      user-select: text;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #102A24;
+      font-family: 'Quicksand', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Khung 16:9 chuẩn 1280x720 tự động co giãn mượt mà */
+    #stage-wrapper {
+      width: 1280px;
+      height: 720px;
+      background: linear-gradient(135deg, #E8F8F5 0%, #D4EFDF 50%, #E0F7FA 100%);
+      border-radius: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 6px #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform-origin: center center;
+    }
+
+    /* Họa tiết trang trí nền pastel */
+    .bg-blob-1 {
+      position: absolute;
+      top: -70px;
+      left: -70px;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(163, 228, 215, 0.65) 0%, rgba(255,255,255,0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-blob-2 {
+      position: absolute;
+      bottom: -90px;
+      right: -60px;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(249, 231, 159, 0.6) 0%, rgba(255,255,255,0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Thẻ bài game giáo dục viền đậm */
+    .game-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      box-shadow: 0 10px 24px rgba(16, 85, 68, 0.1);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(16, 85, 68, 0.15);
+    }
+
+    .btn-pop {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+    }
+    .btn-pop:active {
+      transform: scale(0.93);
+    }
+
+    /* Slide transitions */
+    .slide {
+      display: none;
+      flex: 1;
+      padding: 12px 28px 10px 28px;
+      z-index: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: slideIn 0.28s ease-out;
+    }
+    .slide.active {
+      display: flex;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Hiệu ứng sóng âm khi bấm loa */
+    @keyframes speakerWave {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22) rotate(-6deg); }
+    }
+    .speaking-active {
+      animation: speakerWave 0.45s infinite;
+      background-color: #F59E0B !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Đồng hồ hết giờ */
+    @keyframes urgentPulse {
+      0%, 100% { background-color: #EF4444; color: #FFF; transform: scale(1); }
+      50% { background-color: #FACC15; color: #991B1B; transform: scale(1.06); }
+    }
+    .timer-urgent {
+      animation: urgentPulse 0.5s infinite;
+    }
+
+    /* Rung khi trả lời sai */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .shake-wrong {
+      animation: shake 0.3s ease-in-out;
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #6EE7B7; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<div id="stage-wrapper">
+  <div class="bg-blob-1"></div>
+  <div class="bg-blob-2"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ================= THANH HUD ĐIỀU KHIỂN & LIVE SCOREBOARD ================= -->
+  <header class="z-20 mx-5 mt-3 px-4 py-2 bg-white/95 backdrop-blur-md rounded-2xl shadow-md border-2 border-emerald-300 flex items-center justify-between">
+    <!-- Trái: Menu Lộ trình & Huy hiệu Chặng -->
+    <div class="flex items-center gap-2">
+      <button onclick="toggleMenu()" class="btn-pop px-3.5 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-extrabold rounded-xl text-base flex items-center gap-2 border-2 border-emerald-400">
+        <span>🗺️ Menu</span>
+        <span id="slide-indicator" class="bg-emerald-600 text-white px-2.5 py-0.5 rounded-lg text-sm">1 / 29</span>
+      </button>
+      <div id="stage-badge" class="px-3.5 py-1.5 bg-gradient-to-r from-teal-500 to-emerald-600 text-white font-extrabold rounded-xl text-base shadow-sm">
+        🚀 CHẶNG 1A: KHỞI ĐỘNG
+      </div>
+    </div>
+
+    <!-- Giữa: Đồng hồ đếm ngược nhanh -->
+    <div class="flex items-center gap-1.5 bg-amber-50 px-3 py-1 rounded-xl border-2 border-amber-400">
+      <span class="text-xl">⏱️</span>
+      <span id="timer-display" class="font-black text-xl text-amber-900 w-16 text-center tracking-wider">00:00</span>
+      <button onclick="startTimer(15)" class="btn-pop px-2.5 py-1 bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold rounded-lg text-xs">15s</button>
+      <button onclick="startTimer(30)" class="btn-pop px-2.5 py-1 bg-orange-200 hover:bg-orange-300 text-orange-950 font-extrabold rounded-lg text-xs">30s</button>
+      <button onclick="startTimer(45)" class="btn-pop px-2.5 py-1 bg-pink-200 hover:bg-pink-300 text-pink-950 font-extrabold rounded-lg text-xs">45s</button>
+      <button onclick="startTimer(60)" class="btn-pop px-2.5 py-1 bg-rose-200 hover:bg-rose-300 text-rose-950 font-extrabold rounded-lg text-xs">60s</button>
+      <button onclick="stopTimer()" class="btn-pop px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold rounded-lg text-xs" title="Dừng">⏹️</button>
+    </div>
+
+    <!-- Phải: Bảng điểm trực tiếp của Ly -->
+    <div class="flex items-center gap-2 bg-gradient-to-r from-purple-100 to-pink-100 px-3.5 py-1 rounded-xl border-2 border-purple-400">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xl">👑</span>
+        <span class="font-extrabold text-purple-950 text-base">LY:</span>
+        <span id="score-value" class="font-black text-2xl text-rose-600">0</span>
+        <span class="text-sm font-extrabold text-purple-800">/ 400đ</span>
+      </div>
+      <div class="w-20 h-3.5 bg-purple-200 rounded-full overflow-hidden border border-purple-400" title="Mục tiêu 300đ">
+        <div id="score-bar" class="h-full bg-gradient-to-r from-amber-400 via-pink-500 to-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="addScore(10, true)" class="btn-pop px-2 py-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold rounded-lg text-xs shadow">+10</button>
+        <button onclick="addScore(20, true)" class="btn-pop px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white font-extrabold rounded-lg text-xs shadow">+20</button>
+        <button onclick="addScore(-10, false)" class="btn-pop px-2 py-1 bg-rose-500 hover:bg-rose-600 text-white font-extrabold rounded-lg text-xs shadow">-10</button>
+      </div>
+      <button id="auto-score-btn" onclick="toggleAutoScore()" class="btn-pop px-2.5 py-1 bg-sky-600 text-white font-extrabold rounded-lg text-xs" title="Tự động cộng điểm khi đúng">Auto: ON</button>
+    </div>
+  </header>
+
+  <!-- DRAWER MENU CHỌN NHANH 29 SLIDES -->
+  <div id="quick-menu" class="hidden absolute top-16 left-5 z-50 w-[440px] bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border-4 border-emerald-400 p-4 max-h-[600px] overflow-y-auto">
+    <div class="flex justify-between items-center pb-2 mb-2 border-b-2 border-emerald-200">
+      <span class="font-black text-emerald-900 text-base">📌 LỘ TRÌNH 29 SLIDES GIẢNG DẠY</span>
+      <button onclick="toggleMenu()" class="bg-rose-100 text-rose-600 font-black text-base px-2.5 py-0.5 rounded-lg">✖</button>
+    </div>
+    <div id="menu-list" class="grid grid-cols-1 gap-1.5 text-sm font-extrabold"></div>
+  </div>
+
+  <!-- ================= KHU VỰC 29 SLIDES TRÌNH CHIẾU ================= -->
+
+  <!-- SLIDE 1: BÌA KHỞI ĐỘNG & LUẬT CHƠI -->
+  <section class="slide active" data-title="Slide 1: Bìa Khởi Động & Luật Chơi" data-stage="🚀 CHẶNG 1A: KHỞI ĐỘNG">
+    <div class="flex-1 flex flex-col items-center justify-center text-center gap-4">
+      <div class="inline-flex items-center gap-2 px-6 py-2 bg-amber-300 text-amber-950 font-black rounded-full text-lg shadow border-2 border-white">
+        <span>🌿 TIẾNG ANH 10 • BUỔI 3 • ZOOM INTERACTIVE</span>
+      </div>
+      <h1 class="text-5xl font-black text-emerald-950 tracking-tight leading-tight">
+        CHIẾN THUẬT QUY NẠP <br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-emerald-600 to-amber-500">& GAME HÓA CHINH PHỤC CK1</span>
+      </h1>
+      <p class="text-xl font-extrabold text-teal-900 bg-white/90 px-7 py-2.5 rounded-2xl border-2 border-emerald-300 shadow-sm">
+        📚 Sửa BTVN Unit 1 • 🌱 Unit 2: Humans & The Environment • 🎯 Ma Trận CK1
+      </p>
+
+      <div class="grid grid-cols-3 gap-5 w-full max-w-5xl mt-1">
+        <div class="game-card p-5 border-b-8 border-amber-400 bg-gradient-to-b from-white to-amber-50">
+          <div class="text-4xl mb-1">🎯</div>
+          <div class="font-black text-amber-900 text-lg">MỤC TIÊU CHẠM MỐC</div>
+          <div class="text-3xl font-black text-rose-600 mt-1">≥ 300 / 400đ</div>
+        </div>
+        <div class="game-card p-5 border-b-8 border-emerald-500 bg-gradient-to-b from-white to-emerald-50">
+          <div class="text-4xl mb-1">🎁</div>
+          <div class="font-black text-emerald-900 text-lg">ĐẶC QUYỀN TỐI NAY</div>
+          <div class="text-2xl font-black text-emerald-600 mt-1">GIẢM 30% BTVN</div>
+        </div>
+        <div class="game-card p-5 border-b-8 border-purple-500 bg-gradient-to-b from-white to-purple-50">
+          <div class="text-4xl mb-1">🆘</div>
+          <div class="font-black text-purple-900 text-lg">THẺ QUYỀN NĂNG</div>
+          <div class="text-2xl font-black text-purple-600 mt-1">1 THẺ GỌI TRỢ GIÚP</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 mt-2">
+        <button id="btn-hw-bonus" onclick="claimHomeworkBonus()" class="btn-pop px-6 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-xl rounded-2xl shadow-lg border-2 border-white flex items-center gap-2">
+          <span>⚡ CỘNG NÓNG +20đ NỘP ĐỦ BTVN</span>
+        </button>
+        <button onclick="nextSlide()" class="btn-pop px-8 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xl rounded-2xl shadow-lg border-2 border-white flex items-center gap-2">
+          <span>BẮT ĐẦU NGAY</span>
+          <span>🚀</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: KIỂM TRA PHÁT ÂM 6 TỪ (QUESTION 12) + NÚT LOA AUDIO -->
+  <section class="slide" data-title="Slide 2: Phát Âm 6 Từ (Q12) + Audio" data-stage="🎤 CHẶNG 1A: PHÁT ÂM Q12">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">🎤 KIỂM TRA PHÁT ÂM 6 TỪ (QUESTION 12)</h2>
+        <p class="text-base font-bold text-teal-800">Bấm nút 🔊 nghe giọng chuẩn Anh-Anh / Anh-Mỹ • Bấm thẻ để lật xem IPA & Mẹo nhấn âm!</p>
+      </div>
+      <button onclick="addScore(10, true)" class="btn-pop px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl shadow-md text-base border-2 border-white">
+        🌟 Đọc chuẩn cả 6 từ (+10đ)
+      </button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-5 my-auto">
+      <!-- Từ 1 -->
+      <div class="game-card p-5 border-4 border-pink-300 bg-gradient-to-br from-white to-pink-50 flex flex-col items-center justify-between min-h-[195px]">
+        <div class="w-full flex justify-between items-center">
+          <span class="px-3 py-1 bg-pink-200 text-pink-900 font-black rounded-xl text-sm">#1</span>
+          <button onclick="speakText('character', this)" class="btn-pop px-3.5 py-1.5 bg-pink-500 hover:bg-pink-600 text-white font-black rounded-xl text-base shadow flex items-center gap-1.5">
+            <span>🔊 Nghe</span>
+          </button>
+        </div>
+        <div class="text-4xl font-black text-slate-900 my-1">character</div>
+        <button onclick="toggleCardHint(this)" class="w-full py-2 px-3 bg-pink-100 hover:bg-pink-200 text-pink-900 font-extrabold rounded-xl text-base transition">
+          <span class="front-lbl">👁️ Xem IPA & Nhấn âm</span>
+          <span class="back-lbl hidden text-rose-700 font-black">/ˈkærəktə/ • Âm /k/ • Nhấn 1</span>
+        </button>
+      </div>
+
+      <!-- Từ 2 -->
+      <div class="game-card p-5 border-4 border-amber-300 bg-gradient-to-br from-white to-amber-50 flex flex-col items-center justify-between min-h-[195px]">
+        <div class="w-full flex justify-between items-center">
+          <span class="px-3 py-1 bg-amber-200 text-amber-900 font-black rounded-xl text-sm">#2</span>
+          <button onclick="speakText('chemistry', this)" class="btn-pop px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-black rounded-xl text-base shadow flex items-center gap-1.5">
+            <span>🔊 Nghe</span>
+          </button>
+        </div>
+        <div class="text-4xl font-black text-slate-900 my-1">chemistry</div>
+        <button onclick="toggleCardHint(this)" class="w-full py-2 px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold rounded-xl text-base transition">
+          <span class="front-lbl">👁️ Xem IPA & Nhấn âm</span>
+          <span class="back-lbl hidden text-amber-800 font-black">/ˈkemɪstri/ • Âm /k/ • Nhấn 1</span>
+        </button>
+      </div>
+
+      <!-- Từ 3 -->
+      <div class="game-card p-5 border-4 border-sky-300 bg-gradient-to-br from-white to-sky-50 flex flex-col items-center justify-between min-h-[195px]">
+        <div class="w-full flex justify-between items-center">
+          <span class="px-3 py-1 bg-sky-200 text-sky-900 font-black rounded-xl text-sm">#3</span>
+          <button onclick="speakText('achieve', this)" class="btn-pop px-3.5 py-1.5 bg-sky-500 hover:bg-sky-600 text-white font-black rounded-xl text-base shadow flex items-center gap-1.5">
+            <span>🔊 Nghe</span>
+          </button>
+        </div>
+        <div class="text-4xl font-black text-slate-900 my-1">achieve</div>
+        <button onclick="toggleCardHint(this)" class="w-full py-2 px-3 bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold rounded-xl text-base transition">
+          <span class="front-lbl">👁️ Xem IPA & Nhấn âm</span>
+          <span class="back-lbl hidden text-sky-800 font-black">/əˈtʃiːv/ • Âm /tʃ/ • Nhấn 2</span>
+        </button>
+      </div>
+
+      <!-- Từ 4 -->
+      <div class="game-card p-5 border-4 border-purple-300 bg-gradient-to-br from-white to-purple-50 flex flex-col items-center justify-between min-h-[195px]">
+        <div class="w-full flex justify-between items-center">
+          <span class="px-3 py-1 bg-purple-200 text-purple-900 font-black rounded-xl text-sm">#4</span>
+          <button onclick="speakText('honest', this)" class="btn-pop px-3.5 py-1.5 bg-purple-500 hover:bg-purple-600 text-white font-black rounded-xl text-base shadow flex items-center gap-1.5">
+            <span>🔊 Nghe</span>
+          </button>
+        </div>
+        <div class="text-4xl font-black text-slate-900 my-1">honest</div>
+        <button onclick="toggleCardHint(this)" class="w-full py-2 px-3 bg-purple-100 hover:bg-purple-200 text-purple-900 font-extrabold rounded-xl text-base transition">
+          <span class="front-lbl">👁️ Xem IPA & Nhấn âm</span>
+          <span class="back-lbl hidden text-purple-800 font-black">/ˈɒnɪst/ • Âm câm H • Nhấn 1</span>
+        </button>
+      </div>
+
+      <!-- Từ 5 -->
+      <div class="game-card p-5 border-4 border-rose-300 bg-gradient-to-br from-white to-rose-50 flex flex-col items-center justify-between min-h-[195px]">
+        <div class="w-full flex justify-between items-center">
+          <span class="px-3 py-1 bg-rose-200 text-rose-900 font-black rounded-xl text-sm">#5</span>
+          <button onclick="speakText('routine', this)" class="btn-pop px-3.5 py-1.5 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-xl text-base shadow flex items-center gap-1.5">
+            <span>🔊 Nghe</span>
+          </button>
+        </div>
+        <div class="text-4xl font-black text-slate-900 my-1">routine</div>
+        <button onclick="toggleCardHint(this)" class="w-full py-2 px-3 bg-rose-100 hover:bg-rose-200 text-rose-900 font-extrabold rounded-xl text-base transition">
+          <span class="front-lbl">👁️ Xem IPA & Nhấn âm</span>
+          <span class="back-lbl hidden text-rose-700 font-black">/ruːˈtiːn/ • Ngoại lệ Nhấn 2!</span>
+        </button>
+      </div>
+
+      <!-- Từ 6 -->
+      <div class="game-card p-5 border-4 border-emerald-300 bg-gradient-to-br from-white to-emerald-50 flex flex-col items-center justify-between min-h-[195px]">
+        <div class="w-full flex justify-between items-center">
+          <span class="px-3 py-1 bg-emerald-200 text-emerald-900 font-black rounded-xl text-sm">#6</span>
+          <button onclick="speakText('grocery', this)" class="btn-pop px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-xl text-base shadow flex items-center gap-1.5">
+            <span>🔊 Nghe</span>
+          </button>
+        </div>
+        <div class="text-4xl font-black text-slate-900 my-1">grocery</div>
+        <button onclick="toggleCardHint(this)" class="w-full py-2 px-3 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold rounded-xl text-base transition">
+          <span class="front-lbl">👁️ Xem IPA & Nhấn âm</span>
+          <span class="back-lbl hidden text-emerald-800 font-black">/ˈɡrəʊsəri/ • Cụm /gr/ • Nhấn 1</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: SỬA BTVN Q1 & Q2 (ĐẦY ĐỦ 4 ĐÁP ÁN + LOA AUDIO) -->
+  <section class="slide" data-title="Slide 3: BTVN Q1 & Q2 (Phát âm & Trọng âm)" data-stage="🔍 CHẶNG 1A: BTVN Q1 – Q2">
+    <h2 class="text-3xl font-black text-emerald-950">🔍 SOI NHANH BTVN: QUESTION 1 & QUESTION 2</h2>
+
+    <div class="grid grid-cols-1 gap-5 my-auto">
+      <!-- Q1 -->
+      <div class="game-card p-6 border-l-8 border-pink-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900">
+            <span class="px-3.5 py-1 bg-pink-100 text-pink-800 rounded-xl font-black mr-2">Question 1</span>
+            Chọn từ có phần gạch chân <span class="underline decoration-4 decoration-pink-500 font-black text-pink-700">ch</span> phát âm khác:
+          </div>
+          <span class="text-base font-extrabold text-slate-500">🔊 Bấm loa để nghe từng từ</span>
+        </div>
+        <div class="grid grid-cols-4 gap-3" data-correct="C">
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'A')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-pink-100 font-extrabold text-xl text-left">A. <u class="decoration-pink-500">ch</u>emistry</button>
+            <button onclick="speakText('chemistry', this)" class="btn-pop p-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'B')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-pink-100 font-extrabold text-xl text-left">B. <u class="decoration-pink-500">ch</u>aracter</button>
+            <button onclick="speakText('character', this)" class="btn-pop p-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'C')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-pink-100 font-extrabold text-xl text-left">C. <u class="decoration-pink-500">ch</u>ore</button>
+            <button onclick="speakText('chore', this)" class="btn-pop p-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'D')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-pink-100 font-extrabold text-xl text-left">D. s<u class="decoration-pink-500">ch</u>eme</button>
+            <button onclick="speakText('scheme', this)" class="btn-pop p-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-lg">🔊</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="game-card p-6 border-l-8 border-amber-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900">
+            <span class="px-3.5 py-1 bg-amber-100 text-amber-900 rounded-xl font-black mr-2">Question 2</span>
+            Chọn từ có <span class="text-amber-700 font-black underline">trọng âm</span> khác với 3 từ còn lại:
+          </div>
+          <span class="text-base font-extrabold text-slate-500">🔊 Bấm loa để nghe nhấn âm</span>
+        </div>
+        <div class="grid grid-cols-4 gap-3" data-correct="B">
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'A')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-amber-100 font-extrabold text-xl text-left">A. laundry</button>
+            <button onclick="speakText('laundry', this)" class="btn-pop p-3 rounded-2xl bg-amber-200 hover:bg-amber-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'B')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-amber-100 font-extrabold text-xl text-left">B. routine</button>
+            <button onclick="speakText('routine', this)" class="btn-pop p-3 rounded-2xl bg-amber-200 hover:bg-amber-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'C')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-amber-100 font-extrabold text-xl text-left">C. household</button>
+            <button onclick="speakText('household', this)" class="btn-pop p-3 rounded-2xl bg-amber-200 hover:bg-amber-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'D')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-slate-100 hover:bg-amber-100 font-extrabold text-xl text-left">D. picnic</button>
+            <button onclick="speakText('picnic', this)" class="btn-pop p-3 rounded-2xl bg-amber-200 hover:bg-amber-300 text-lg">🔊</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: SỬA BTVN Q3 & Q4 (ĐẦY ĐỦ 4 ĐÁP ÁN) -->
+  <section class="slide" data-title="Slide 4: BTVN Q3 & Q4 (Từ vựng & Collocations)" data-stage="🔍 CHẶNG 1A: BTVN Q3 – Q4">
+    <h2 class="text-3xl font-black text-emerald-950">🔍 SOI NHANH BTVN: QUESTION 3 & QUESTION 4</h2>
+
+    <div class="grid grid-cols-1 gap-5 my-auto">
+      <!-- Q3 -->
+      <div class="game-card p-6 border-l-8 border-sky-500 flex flex-col gap-4">
+        <div class="text-2xl font-extrabold text-slate-900 leading-snug">
+          <span class="px-3.5 py-1 bg-sky-100 text-sky-900 rounded-xl font-black mr-2">Question 3</span>
+          In my family, my father is the <span class="text-sky-600 font-black">________</span> who works hard to support us financially.
+        </div>
+        <div class="grid grid-cols-4 gap-3" data-correct="B">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-sky-100 font-extrabold text-xl text-left">A. homemaker</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-sky-100 font-extrabold text-xl text-left">B. breadwinner</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-sky-100 font-extrabold text-xl text-left">C. househusband</button>
+          <button onclick="checkMCQ(this, 'D')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-sky-100 font-extrabold text-xl text-left">D. nanny</button>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="game-card p-6 border-l-8 border-purple-500 flex flex-col gap-4">
+        <div class="text-2xl font-extrabold text-slate-900 leading-snug">
+          <span class="px-3.5 py-1 bg-purple-100 text-purple-900 rounded-xl font-black mr-2">Question 4</span>
+          He is very lazy and never helps <span class="text-purple-600 font-black">________</span> the heavy lifting in the house.
+        </div>
+        <div class="grid grid-cols-4 gap-3" data-correct="C">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-purple-100 font-extrabold text-xl text-left">A. make</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-purple-100 font-extrabold text-xl text-left">B. take</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-purple-100 font-extrabold text-xl text-left">C. do</button>
+          <button onclick="checkMCQ(this, 'D')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-purple-100 font-extrabold text-xl text-left">D. put</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: SỬA BTVN Q5 & Q6 (ĐẦY ĐỦ 4 ĐÁP ÁN) -->
+  <section class="slide" data-title="Slide 5: BTVN Q5 & Q6 (Thì & Stative Verbs)" data-stage="🔍 CHẶNG 1A: BTVN Q5 – Q6">
+    <h2 class="text-3xl font-black text-emerald-950">🔍 SOI NHANH BTVN: QUESTION 5 & QUESTION 6</h2>
+
+    <div class="grid grid-cols-1 gap-5 my-auto">
+      <!-- Q5 -->
+      <div class="game-card p-6 border-l-8 border-emerald-500 flex flex-col gap-4">
+        <div class="text-2xl font-extrabold text-slate-900 leading-snug">
+          <span class="px-3.5 py-1 bg-emerald-100 text-emerald-900 rounded-xl font-black mr-2">Question 5</span>
+          Mrs. Lan usually <span class="text-emerald-600 font-black">________</span> dinner for her family, but today she <span class="text-emerald-600 font-black">________</span> out at a restaurant.
+        </div>
+        <div class="grid grid-cols-2 gap-3" data-correct="A">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3 px-5 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-extrabold text-xl text-left">A. cooks / is eating</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3 px-5 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-extrabold text-xl text-left">B. is cooking / eats</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3 px-5 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-extrabold text-xl text-left">C. cooks / eats</button>
+          <button onclick="checkMCQ(this, 'D')" class="mcq-btn py-3 px-5 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-extrabold text-xl text-left">D. is cooking / is eating</button>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="game-card p-6 border-l-8 border-rose-500 flex flex-col gap-4">
+        <div class="text-2xl font-extrabold text-slate-900 leading-snug">
+          <span class="px-3.5 py-1 bg-rose-100 text-rose-900 rounded-xl font-black mr-2">Question 6</span>
+          I <span class="text-rose-600 font-black">________</span> that sharing housework helps children become more responsible.
+        </div>
+        <div class="grid grid-cols-4 gap-3" data-correct="B">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-rose-100 font-extrabold text-xl text-left">A. am thinking</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-rose-100 font-extrabold text-xl text-left">B. think</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-rose-100 font-extrabold text-xl text-left">C. was thinking</button>
+          <button onclick="checkMCQ(this, 'D')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-rose-100 font-extrabold text-xl text-left">D. thought</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: SỬA BTVN Q7 & Q8 (Q7 TRẮC NGHIỆM 4 ĐÁP ÁN + Q8 GÕ WORD FORM) -->
+  <section class="slide" data-title="Slide 6: BTVN Q7 & Q8 (Câu phàn nàn & Word Form)" data-stage="🔍 CHẶNG 1A: BTVN Q7 – Q8">
+    <h2 class="text-3xl font-black text-emerald-950">🔍 SOI NHANH BTVN: QUESTION 7 & QUESTION 8</h2>
+
+    <div class="grid grid-cols-1 gap-5 my-auto">
+      <!-- Q7 -->
+      <div class="game-card p-6 border-l-8 border-orange-500 flex flex-col gap-4">
+        <div class="text-2xl font-extrabold text-slate-900 leading-snug">
+          <span class="px-3.5 py-1 bg-orange-100 text-orange-900 rounded-xl font-black mr-2">Question 7</span>
+          My younger sister <span class="text-orange-600 font-black">________</span> her dirty clothes on the floor! It makes my mother really angry.
+        </div>
+        <div class="grid grid-cols-2 gap-3" data-correct="B">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3 px-5 rounded-2xl bg-slate-100 hover:bg-orange-100 font-extrabold text-xl text-left">A. always leaves</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3 px-5 rounded-2xl bg-slate-100 hover:bg-orange-100 font-extrabold text-xl text-left">B. is always leaving</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3 px-5 rounded-2xl bg-slate-100 hover:bg-orange-100 font-extrabold text-xl text-left">C. always left</button>
+          <button onclick="checkMCQ(this, 'D')" class="mcq-btn py-3 px-5 rounded-2xl bg-slate-100 hover:bg-orange-100 font-extrabold text-xl text-left">D. was always leaving</button>
+        </div>
+      </div>
+
+      <!-- Q8 Word Form -->
+      <div class="game-card p-6 border-l-8 border-teal-500 flex flex-col gap-4">
+        <div class="text-2xl font-extrabold text-slate-900 leading-snug">
+          <span class="px-3.5 py-1 bg-teal-100 text-teal-900 rounded-xl font-black mr-2">Question 8</span>
+          Doing chores together is very <span class="text-teal-600 font-black">________</span> for strengthening family bonds.
+          <span class="px-3 py-1 bg-amber-200 text-amber-950 rounded-xl font-black text-lg ml-1">(BENEFIT)</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Gõ đáp án của Ly vào đây..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-teal-300 focus:border-teal-600 outline-none font-extrabold text-2xl text-slate-900 bg-teal-50/40">
+          <button onclick="checkTextInput(this, ['beneficial'], 'beneficial (Adj)')" class="btn-pop px-6 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'beneficial (Adj)')" class="btn-pop px-4 py-3.5 bg-amber-200 hover:bg-amber-300 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-xl"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: SỬA BTVN Q9 & Q10 (WORD FORMS GÕ ĐÁP ÁN) -->
+  <section class="slide" data-title="Slide 7: BTVN Q9 & Q10 (Word Forms)" data-stage="🔍 CHẶNG 1A: BTVN Q9 – Q10">
+    <h2 class="text-3xl font-black text-emerald-950">🔍 SOI NHANH BTVN: QUESTION 9 & QUESTION 10 (WORD FORMS)</h2>
+
+    <div class="grid grid-cols-1 gap-6 my-auto">
+      <!-- Q9 -->
+      <div class="game-card p-6 border-l-8 border-indigo-500 flex flex-col gap-4">
+        <div class="text-2xl font-extrabold text-slate-900 leading-snug">
+          <span class="px-3.5 py-1 bg-indigo-100 text-indigo-900 rounded-xl font-black mr-2">Question 9</span>
+          Parents should teach their children to take <span class="text-indigo-600 font-black">________</span> for their own actions.
+          <span class="px-3 py-1 bg-amber-200 text-amber-950 rounded-xl font-black text-lg ml-1">(RESPONSIBLE)</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Gõ đáp án của Ly vào đây..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-indigo-300 focus:border-indigo-600 outline-none font-extrabold text-2xl text-slate-900 bg-indigo-50/40">
+          <button onclick="checkTextInput(this, ['responsibility'], 'responsibility (N)')" class="btn-pop px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'responsibility (N)')" class="btn-pop px-4 py-3.5 bg-amber-200 hover:bg-amber-300 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-xl"></div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="game-card p-6 border-l-8 border-pink-500 flex flex-col gap-4">
+        <div class="text-2xl font-extrabold text-slate-900 leading-snug">
+          <span class="px-3.5 py-1 bg-pink-100 text-pink-900 rounded-xl font-black mr-2">Question 10</span>
+          Children should be taught to speak <span class="text-pink-600 font-black">________</span> and never tell lies.
+          <span class="px-3 py-1 bg-amber-200 text-amber-950 rounded-xl font-black text-lg ml-1">(TRUTH)</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Gõ đáp án của Ly vào đây..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-pink-300 focus:border-pink-600 outline-none font-extrabold text-2xl text-slate-900 bg-pink-50/40">
+          <button onclick="checkTextInput(this, ['truthfully'], 'truthfully (Adv)')" class="btn-pop px-6 py-3.5 bg-pink-600 hover:bg-pink-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'truthfully (Adv)')" class="btn-pop px-4 py-3.5 bg-amber-200 hover:bg-amber-300 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-xl"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: GAME 1 - BÁC SĨ BẮT BỆNH CÂU (BỆNH NHÂN #1 & #2) -->
+  <section class="slide" data-title="Slide 8: Game 1 - Bác Sĩ Bắt Bệnh (#1 & #2)" data-stage="🩺 GAME 1: PHÒNG KHÁM (1/3)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-rose-800">🩺 PHÒNG KHÁM BÁC SĨ LY: BỆNH NHÂN #1 & #2</h2>
+        <p class="text-base font-bold text-slate-700">⏱️ 15s/ca • Nhập "đơn thuốc" sửa lỗi của Ly ➔ Khám & Check! (+10đ sửa đúng | +20đ giải thích chuẩn)</p>
+      </div>
+      <button onclick="startTimer(15)" class="btn-pop px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-2xl shadow text-base">⏱️ Bấm giờ 15s</button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 my-auto">
+      <!-- Bệnh nhân #1 -->
+      <div class="game-card p-6 border-4 border-rose-300 bg-gradient-to-r from-rose-50/60 to-white flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="px-4 py-1 bg-rose-600 text-white font-black rounded-xl text-lg">🏥 HỒ SƠ BỆNH ÁN #1 (Thiếu chất dinh dưỡng)</span>
+          <span class="text-2xl">🩹💊</span>
+        </div>
+        <div class="text-2xl font-extrabold text-slate-900 bg-white p-3.5 rounded-2xl border-2 border-rose-200">
+          "My mother <span class="text-rose-600 underline decoration-wavy">usually very busy</span> in the morning, so she doesn't cook breakfast."
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Cô gõ đơn thuốc (chỗ sửa hoặc cả câu) của Ly..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-rose-300 focus:border-rose-600 outline-none font-extrabold text-xl text-slate-900">
+          <button onclick="checkDoctorCase(this, ['usually is very busy', 'is usually very busy', 'my mother usually is very busy in the morning', 'my mother is usually very busy in the morning', 'my mother usually is very busy in the morning, so she doesn\'t cook breakfast', 'my mother is usually very busy in the morning, so she doesn\'t cook breakfast', 'is'], 'usually IS very busy / IS usually very busy')" class="btn-pop px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-lg shadow">🩺 Khám & Check</button>
+          <button onclick="revealDoctorAnswer(this, 'usually IS very busy (Thiếu to be trước tính từ busy)')" class="btn-pop px-4 py-2.5 bg-amber-200 text-amber-950 font-black rounded-xl text-base">📋 Bệnh án chuẩn</button>
+        </div>
+        <div class="doc-feedback hidden font-black text-lg"></div>
+      </div>
+
+      <!-- Bệnh nhân #2 -->
+      <div class="game-card p-6 border-4 border-amber-300 bg-gradient-to-r from-amber-50/60 to-white flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="px-4 py-1 bg-amber-600 text-white font-black rounded-xl text-lg">🏥 HỒ SƠ BỆNH ÁN #2 (Hụt hơi câu hỏi)</span>
+          <span class="text-2xl">🩺💉</span>
+        </div>
+        <div class="text-2xl font-extrabold text-slate-900 bg-white p-3.5 rounded-2xl border-2 border-amber-200">
+          "<span class="text-amber-600 underline decoration-wavy">Where your family</span> often go at weekends?"
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Cô gõ đơn thuốc của Ly vào đây..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-amber-300 focus:border-amber-600 outline-none font-extrabold text-xl text-slate-900">
+          <button onclick="checkDoctorCase(this, ['where does your family', 'where does your family often go at weekends', 'where does your family often go at weekends?', 'does'], 'Where DOES your family often go at weekends?')" class="btn-pop px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-lg shadow">🩺 Khám & Check</button>
+          <button onclick="revealDoctorAnswer(this, 'Where DOES your family... (Mượn trợ động từ does)')" class="btn-pop px-4 py-2.5 bg-amber-200 text-amber-950 font-black rounded-xl text-base">📋 Bệnh án chuẩn</button>
+        </div>
+        <div class="doc-feedback hidden font-black text-lg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: GAME 1 - BÁC SĨ BẮT BỆNH CÂU (BỆNH NHÂN #3 & #4) -->
+  <section class="slide" data-title="Slide 9: Game 1 - Bác Sĩ Bắt Bệnh (#3 & #4)" data-stage="🩺 GAME 1: PHÒNG KHÁM (2/3)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-rose-800">🩺 PHÒNG KHÁM BÁC SĨ LY: BỆNH NHÂN #3 & #4</h2>
+        <p class="text-base font-bold text-slate-700">⏱️ 15s/ca • Soi kỹ từ loại & cấu trúc động từ nhé!</p>
+      </div>
+      <button onclick="startTimer(15)" class="btn-pop px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-2xl shadow text-base">⏱️ Bấm giờ 15s</button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 my-auto">
+      <!-- Bệnh nhân #3 -->
+      <div class="game-card p-6 border-4 border-sky-300 bg-gradient-to-r from-sky-50/60 to-white flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="px-4 py-1 bg-sky-600 text-white font-black rounded-xl text-lg">🏥 HỒ SƠ BỆNH ÁN #3 (Rối loạn đuôi từ)</span>
+          <span class="text-2xl">🧪🔬</span>
+        </div>
+        <div class="text-2xl font-extrabold text-slate-900 bg-white p-3.5 rounded-2xl border-2 border-sky-200">
+          "The students are <span class="text-sky-600 underline decoration-wavy">extreme</span> excited about the Go Green event."
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Cô gõ đơn thuốc của Ly vào đây..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-sky-300 focus:border-sky-600 outline-none font-extrabold text-xl text-slate-900">
+          <button onclick="checkDoctorCase(this, ['extremely', 'are extremely excited', 'the students are extremely excited about the go green event'], 'extremely (Adv + Adj)')" class="btn-pop px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-lg shadow">🩺 Khám & Check</button>
+          <button onclick="revealDoctorAnswer(this, 'extremely (Trạng từ bổ nghĩa cho tính từ excited)')" class="btn-pop px-4 py-2.5 bg-amber-200 text-amber-950 font-black rounded-xl text-base">📋 Bệnh án chuẩn</button>
+        </div>
+        <div class="doc-feedback hidden font-black text-lg"></div>
+      </div>
+
+      <!-- Bệnh nhân #4 -->
+      <div class="game-card p-6 border-4 border-purple-300 bg-gradient-to-r from-purple-50/60 to-white flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="px-4 py-1 bg-purple-600 text-white font-black rounded-xl text-lg">🏥 HỒ SƠ BỆNH ÁN #4 (Mất trí nhớ Buổi 1)</span>
+          <span class="text-2xl">🧠⚡</span>
+        </div>
+        <div class="text-2xl font-extrabold text-slate-900 bg-white p-3.5 rounded-2xl border-2 border-purple-200">
+          "Our teacher reminded us <span class="text-purple-600 underline decoration-wavy">turning off</span> the lights before leaving."
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Cô gõ đơn thuốc của Ly vào đây..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-purple-300 focus:border-purple-600 outline-none font-extrabold text-xl text-slate-900">
+          <button onclick="checkDoctorCase(this, ['to turn off', 'reminded us to turn off', 'our teacher reminded us to turn off the lights before leaving'], 'to turn off (remind + O + to-V)')" class="btn-pop px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-lg shadow">🩺 Khám & Check</button>
+          <button onclick="revealDoctorAnswer(this, 'to turn off (Công thức: remind someone to-V)')" class="btn-pop px-4 py-2.5 bg-amber-200 text-amber-950 font-black rounded-xl text-base">📋 Bệnh án chuẩn</button>
+        </div>
+        <div class="doc-feedback hidden font-black text-lg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: GAME 1 - BÁC SĨ BẮT BỆNH CÂU (BỆNH NHÂN #5 & #6) -->
+  <section class="slide" data-title="Slide 10: Game 1 - Bác Sĩ Bắt Bệnh (#5 & #6)" data-stage="🩺 GAME 1: PHÒNG KHÁM (3/3)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-rose-800">🩺 PHÒNG KHÁM BÁC SĨ LY: BỆNH NHÂN #5 & #6</h2>
+        <p class="text-base font-bold text-slate-700">2 ca bệnh mở cửa bước sang Unit 2: Humans & The Environment!</p>
+      </div>
+      <button onclick="startTimer(15)" class="btn-pop px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-black rounded-2xl shadow text-base">⏱️ Bấm giờ 15s</button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 my-auto">
+      <!-- Bệnh nhân #5 -->
+      <div class="game-card p-6 border-4 border-emerald-400 bg-gradient-to-r from-emerald-50/60 to-white flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="px-4 py-1 bg-emerald-600 text-white font-black rounded-xl text-lg">🏥 HỒ SƠ BỆNH ÁN #5 (Cây tự đi trồng mình?!)</span>
+          <span class="text-2xl">🌳🚑</span>
+        </div>
+        <div class="text-2xl font-extrabold text-slate-900 bg-white p-3.5 rounded-2xl border-2 border-emerald-200">
+          "More trees <span class="text-emerald-600 underline decoration-wavy">will plant</span> in our school yard next Sunday."
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Cô gõ đơn thuốc của Ly vào đây..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-emerald-300 focus:border-emerald-600 outline-none font-extrabold text-xl text-slate-900">
+          <button onclick="checkDoctorCase(this, ['will be planted', 'more trees will be planted in our school yard next sunday'], 'will BE planted (Bị động Tương lai đơn)')" class="btn-pop px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-lg shadow">🩺 Khám & Check</button>
+          <button onclick="revealDoctorAnswer(this, 'will BE planted (Bị động: will + be + V3/ed)')" class="btn-pop px-4 py-2.5 bg-amber-200 text-amber-950 font-black rounded-xl text-base">📋 Bệnh án chuẩn</button>
+        </div>
+        <div class="doc-feedback hidden font-black text-lg"></div>
+      </div>
+
+      <!-- Bệnh nhân #6 (Trọng âm Unit 2 + Loa audio) -->
+      <div class="game-card p-6 border-4 border-pink-400 bg-gradient-to-r from-pink-50/60 to-white flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="px-4 py-1 bg-pink-600 text-white font-black rounded-xl text-lg">🏥 HỒ SƠ BỆNH ÁN #6 (Ca bệnh Trọng âm Unit 2)</span>
+          <span class="text-base font-extrabold text-slate-500">🔊 Bấm loa để nghe từng từ</span>
+        </div>
+        <div class="grid grid-cols-4 gap-3" data-correct="C">
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'A')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-white border-2 border-pink-200 hover:bg-pink-100 font-extrabold text-xl text-left">A. carbon</button>
+            <button onclick="speakText('carbon', this)" class="btn-pop p-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'B')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-white border-2 border-pink-200 hover:bg-pink-100 font-extrabold text-xl text-left">B. litter</button>
+            <button onclick="speakText('litter', this)" class="btn-pop p-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'C')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-white border-2 border-pink-200 hover:bg-pink-100 font-extrabold text-xl text-left">C. adopt</button>
+            <button onclick="speakText('adopt', this)" class="btn-pop p-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-lg">🔊</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="checkMCQ(this, 'D')" class="mcq-btn flex-1 py-3 px-4 rounded-2xl bg-white border-2 border-pink-200 hover:bg-pink-100 font-extrabold text-xl text-left">D. energy</button>
+            <button onclick="speakText('energy', this)" class="btn-pop p-3 rounded-2xl bg-pink-200 hover:bg-pink-300 text-lg">🔊</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: CHẶNG 2 BƯỚC 1A - QUY NẠP WILL VS BE GOING TO -->
+  <section class="slide" data-title="Slide 11: Quy Nạp Will vs Be Going To" data-stage="🕵️‍♀️ CHẶNG 2: QUY NẠP (1/2)">
+    <div class="flex items-center justify-between">
+      <h2 class="text-3xl font-black text-emerald-950">🕵️‍♀️ THÁM TỬ QUY NẠP: WILL vs. BE GOING TO</h2>
+      <button onclick="toggleRuleBox('rule-will')" class="btn-pop px-5 py-2.5 bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black rounded-2xl shadow-md text-base border-2 border-white">
+        🔓 MỞ KHÓA QUY TẮC & THẦN CHÚ
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-5 my-auto">
+      <div class="game-card p-5 border-4 border-sky-300 bg-sky-50/70">
+        <div class="inline-block px-4 py-1 bg-sky-600 text-white font-black rounded-xl text-lg mb-3">NHÓM A: WILL + V0</div>
+        <ul class="space-y-3 font-extrabold text-slate-900 text-xl">
+          <li class="bg-white p-3.5 rounded-2xl shadow-sm">💭 <span class="text-sky-600 underline">I think</span> our team <span class="text-rose-600 font-black">will win</span>.</li>
+          <li class="bg-white p-3.5 rounded-2xl shadow-sm">⚡ <span class="text-sky-600 underline">Wait</span>, I <span class="text-rose-600 font-black">will help</span> you carry those heavy bags!</li>
+        </ul>
+      </div>
+
+      <div class="game-card p-5 border-4 border-emerald-400 bg-emerald-50/70">
+        <div class="inline-block px-4 py-1 bg-emerald-600 text-white font-black rounded-xl text-lg mb-3">NHÓM B: AM / IS / ARE + GOING TO + V0</div>
+        <ul class="space-y-3 font-extrabold text-slate-900 text-xl">
+          <li class="bg-white p-3.5 rounded-2xl shadow-sm">⛈️ <span class="text-emerald-600 underline">Look at the dark clouds!</span> It <span class="text-rose-600 font-black">is going to rain</span>.</li>
+          <li class="bg-white p-3.5 rounded-2xl shadow-sm">🎫 <span class="text-emerald-600 underline">We bought the tickets yesterday.</span> We <span class="text-rose-600 font-black">are going to travel</span> to Da Lat.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="rule-will" class="hidden game-card p-4 border-4 border-amber-400 bg-gradient-to-r from-amber-50 via-yellow-50 to-emerald-50">
+      <div class="grid grid-cols-2 gap-4 text-lg font-extrabold">
+        <div class="bg-white p-3 rounded-2xl border-l-8 border-sky-500">
+          <div class="text-sky-700 font-black text-xl mb-1">⚡ WILL + V0 ("Bột phát & Cảm tính")</div>
+          <div>• Quyết định tức thời ngay tại lúc nói.</div>
+          <div>• Dự đoán chủ quan: <span class="text-sky-600">I think, I hope, I'm sure, probably...</span></div>
+        </div>
+        <div class="bg-white p-3 rounded-2xl border-l-8 border-emerald-500">
+          <div class="text-emerald-700 font-black text-xl mb-1">📅 BE GOING TO + V0 ("Có chuẩn bị & Bằng chứng")</div>
+          <div>• Kế hoạch đã định sẵn: <span class="text-emerald-600">bought tickets, decided...</span></div>
+          <div>• Dự đoán có bằng chứng hiện tại: <span class="text-emerald-600">Look at...!</span></div>
+        </div>
+      </div>
+      <div class="mt-2.5 text-center py-2 px-4 bg-rose-600 text-white font-black rounded-2xl text-xl shadow">
+        🪄 THẦN CHÚ: "Nghĩ trong đầu, bật ngay miệng ➔ WILL | Có bằng chứng, tính từ trước ➔ BE GOING TO"
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: CHẶNG 2 BƯỚC 1B - QUY NẠP BỊ ĐỘNG & PHÁT ÂM 4 CỤM (CÓ LOA AUDIO) -->
+  <section class="slide" data-title="Slide 12: Quy Nạp Bị Động & 4 Cụm Phụ Âm" data-stage="🕵️‍♀️ CHẶNG 2: QUY NẠP (2/2)">
+    <div class="flex items-center justify-between">
+      <h2 class="text-3xl font-black text-emerald-950">🔄 CÂU BỊ ĐỘNG & LUYỆN KHẨU HÌNH 4 CỤM PHỤ ÂM</h2>
+      <button onclick="addScore(10, true)" class="btn-pop px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl shadow text-base">
+        🎙️ Đọc chuẩn 4 cụm (+10đ)
+      </button>
+    </div>
+
+    <!-- Khung Câu Bị Động -->
+    <div class="game-card p-4 border-4 border-purple-300 bg-purple-50/60 flex flex-col gap-2.5">
+      <div class="flex items-center justify-around bg-white p-2.5 rounded-2xl text-xl font-black">
+        <span><span class="text-sky-600">People</span> <span class="text-amber-600">adopt</span> <span class="text-rose-600">a green lifestyle</span>.</span>
+        <span class="text-2xl text-emerald-600">➡️</span>
+        <span><span class="text-rose-600">A green lifestyle</span> <span class="bg-yellow-200 text-rose-700 px-2 rounded-lg">is adopted</span> <span class="text-slate-400 line-through">(by people)</span>.</span>
+      </div>
+      <div class="grid grid-cols-4 gap-2.5 text-base font-extrabold text-center">
+        <div class="bg-white p-2.5 rounded-xl border-b-4 border-sky-500"><div class="text-sky-700 font-black">Hiện tại đơn</div><span class="text-rose-600">am/is/are</span> + V3/ed</div>
+        <div class="bg-white p-2.5 rounded-xl border-b-4 border-amber-500"><div class="text-amber-700 font-black">Quá khứ đơn</div><span class="text-rose-600">was/were</span> + V3/ed</div>
+        <div class="bg-white p-2.5 rounded-xl border-b-4 border-rose-500"><div class="text-rose-700 font-black">Tương lai đơn</div><span class="text-rose-600">will + be</span> + V3/ed</div>
+        <div class="bg-white p-2.5 rounded-xl border-b-4 border-purple-500"><div class="text-purple-700 font-black">Tương lai gần</div><span class="text-rose-600">am/is/are going to be</span> + V3/ed</div>
+      </div>
+    </div>
+
+    <!-- 4 Cụm Phụ Âm có nút loa từng từ & cả cụm -->
+    <div class="grid grid-cols-2 gap-3 my-auto">
+      <div class="game-card p-3.5 border-l-8 border-sky-500 flex items-center justify-between">
+        <button onclick="speakText('clean, club, class', this)" class="btn-pop px-3 py-1.5 bg-sky-600 text-white font-black rounded-xl text-2xl flex items-center gap-1.5">
+          <span>/kl/</span><span class="text-base">🔊</span>
+        </button>
+        <div class="flex gap-2">
+          <button onclick="speakText('clean', this)" class="btn-pop px-3 py-1.5 bg-sky-100 hover:bg-sky-200 rounded-xl font-black text-lg">🔊 <b class="text-sky-700">cl</b>ean</button>
+          <button onclick="speakText('club', this)" class="btn-pop px-3 py-1.5 bg-sky-100 hover:bg-sky-200 rounded-xl font-black text-lg">🔊 <b class="text-sky-700">cl</b>ub</button>
+          <button onclick="speakText('class', this)" class="btn-pop px-3 py-1.5 bg-sky-100 hover:bg-sky-200 rounded-xl font-black text-lg">🔊 <b class="text-sky-700">cl</b>ass</button>
+        </div>
+      </div>
+
+      <div class="game-card p-3.5 border-l-8 border-pink-500 flex items-center justify-between">
+        <button onclick="speakText('plastic, plant, playground', this)" class="btn-pop px-3 py-1.5 bg-pink-600 text-white font-black rounded-xl text-2xl flex items-center gap-1.5">
+          <span>/pl/</span><span class="text-base">🔊</span>
+        </button>
+        <div class="flex gap-2">
+          <button onclick="speakText('plastic', this)" class="btn-pop px-3 py-1.5 bg-pink-100 hover:bg-pink-200 rounded-xl font-black text-lg">🔊 <b class="text-pink-700">pl</b>astic</button>
+          <button onclick="speakText('plant', this)" class="btn-pop px-3 py-1.5 bg-pink-100 hover:bg-pink-200 rounded-xl font-black text-lg">🔊 <b class="text-pink-700">pl</b>ant</button>
+          <button onclick="speakText('playground', this)" class="btn-pop px-3 py-1.5 bg-pink-100 hover:bg-pink-200 rounded-xl font-black text-lg">🔊 <b class="text-pink-700">pl</b>ayground</button>
+        </div>
+      </div>
+
+      <div class="game-card p-3.5 border-l-8 border-emerald-500 flex items-center justify-between">
+        <button onclick="speakText('green, group, grocery', this)" class="btn-pop px-3 py-1.5 bg-emerald-600 text-white font-black rounded-xl text-2xl flex items-center gap-1.5">
+          <span>/gr/</span><span class="text-base">🔊</span>
+        </button>
+        <div class="flex gap-2">
+          <button onclick="speakText('green', this)" class="btn-pop px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 rounded-xl font-black text-lg">🔊 <b class="text-emerald-700">gr</b>een</button>
+          <button onclick="speakText('group', this)" class="btn-pop px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 rounded-xl font-black text-lg">🔊 <b class="text-emerald-700">gr</b>oup</button>
+          <button onclick="speakText('grocery', this)" class="btn-pop px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 rounded-xl font-black text-lg">🔊 <b class="text-emerald-700">gr</b>ocery</button>
+        </div>
+      </div>
+
+      <div class="game-card p-3.5 border-l-8 border-amber-500 flex items-center justify-between">
+        <button onclick="speakText('protect, produce, present', this)" class="btn-pop px-3 py-1.5 bg-amber-600 text-white font-black rounded-xl text-2xl flex items-center gap-1.5">
+          <span>/pr/</span><span class="text-base">🔊</span>
+        </button>
+        <div class="flex gap-2">
+          <button onclick="speakText('protect', this)" class="btn-pop px-3 py-1.5 bg-amber-100 hover:bg-amber-200 rounded-xl font-black text-lg">🔊 <b class="text-amber-700">pr</b>otect</button>
+          <button onclick="speakText('produce', this)" class="btn-pop px-3 py-1.5 bg-amber-100 hover:bg-amber-200 rounded-xl font-black text-lg">🔊 <b class="text-amber-700">pr</b>oduce</button>
+          <button onclick="speakText('present', this)" class="btn-pop px-3 py-1.5 bg-amber-100 hover:bg-amber-200 rounded-xl font-black text-lg">🔊 <b class="text-amber-700">pr</b>esent</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: GAME 2 - THỬ THÁCH 3 GIÂY (CÂU 1 & 2) -->
+  <section class="slide" data-title="Slide 13: Game 2 - Thử Thách 3s (Câu 1 & 2)" data-stage="⚡ GAME 2: THỬ THÁCH 3S (1/4)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">⚡ GAME 2: THỬ THÁCH 3 GIÂY (CÂU 1 & 2)</h2>
+        <p class="text-base font-bold text-teal-800">Nhìn đúng 2 chữ kề chỗ trống trong 3s ➔ Bấm "👁️ Che / Mở cả câu" ➔ Chốt đáp án!</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="toggleAllMasks(this, true)" class="btn-pop px-4 py-2 bg-slate-800 text-white font-black rounded-xl text-sm">🙈 Che râu ria</button>
+        <button onclick="toggleAllMasks(this, false)" class="btn-pop px-4 py-2 bg-amber-500 text-white font-black rounded-xl text-sm">👁️ Mở cả câu</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 my-auto">
+      <!-- Câu 1 -->
+      <div class="game-card p-6 border-l-8 border-amber-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900 leading-relaxed">
+            <span class="px-3.5 py-1 bg-amber-100 text-amber-900 rounded-xl font-black mr-2">Câu 1</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">To</span>
+            <span class="text-rose-600 font-black underline decoration-4">save ______ and</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">reduce our carbon footprint, we should turn off electrical appliances.</span>
+          </div>
+          <button onclick="toggleSingleMask(this)" class="btn-pop px-3.5 py-1.5 bg-amber-200 text-amber-950 font-black rounded-xl text-base shrink-0 ml-2">👁️ Che / Mở</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4" data-correct="B">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-amber-100 font-extrabold text-2xl">A. light</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-amber-100 font-extrabold text-2xl">B. energy</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-amber-100 font-extrabold text-2xl">C. life</button>
+        </div>
+      </div>
+
+      <!-- Câu 2 -->
+      <div class="game-card p-6 border-l-8 border-emerald-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900 leading-relaxed">
+            <span class="px-3.5 py-1 bg-emerald-100 text-emerald-900 rounded-xl font-black mr-2">Câu 2</span>
+            <span class="text-rose-600 font-black underline decoration-4">______ farming</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">is better for the environment because it doesn’t use harmful chemicals.</span>
+          </div>
+          <button onclick="toggleSingleMask(this)" class="btn-pop px-3.5 py-1.5 bg-emerald-200 text-emerald-950 font-black rounded-xl text-base shrink-0 ml-2">👁️ Che / Mở</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4" data-correct="A">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-extrabold text-2xl">A. Organic</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-extrabold text-2xl">B. Organically</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-extrabold text-2xl">C. Organise</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: GAME 2 - THỬ THÁCH 3 GIÂY (CÂU 3 & 4) -->
+  <section class="slide" data-title="Slide 14: Game 2 - Thử Thách 3s (Câu 3 & 4)" data-stage="⚡ GAME 2: THỬ THÁCH 3S (2/4)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">⚡ GAME 2: THỬ THÁCH 3 GIÂY (CÂU 3 & 4)</h2>
+        <p class="text-base font-bold text-teal-800">Soi 2 chữ sát chỗ trống ➔ Bấm "👁️ Che / Mở cả câu" ➔ Chốt đáp án!</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="toggleAllMasks(this, true)" class="btn-pop px-4 py-2 bg-slate-800 text-white font-black rounded-xl text-sm">🙈 Che râu ria</button>
+        <button onclick="toggleAllMasks(this, false)" class="btn-pop px-4 py-2 bg-amber-500 text-white font-black rounded-xl text-sm">👁️ Mở cả câu</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 my-auto">
+      <!-- Câu 3 -->
+      <div class="game-card p-6 border-l-8 border-sky-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900 leading-relaxed">
+            <span class="px-3.5 py-1 bg-sky-100 text-sky-900 rounded-xl font-black mr-2">Câu 3</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">The Youth Union hopes to raise</span>
+            <span class="text-rose-600 font-black underline decoration-4">public ______</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">of environmental protection.</span>
+          </div>
+          <button onclick="toggleSingleMask(this)" class="btn-pop px-3.5 py-1.5 bg-sky-200 text-sky-950 font-black rounded-xl text-base shrink-0 ml-2">👁️ Che / Mở</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4" data-correct="B">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-sky-100 font-extrabold text-2xl">A. aware</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-sky-100 font-extrabold text-2xl">B. awareness</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-sky-100 font-extrabold text-2xl">C. unaware</button>
+        </div>
+      </div>
+
+      <!-- Câu 4 -->
+      <div class="game-card p-6 border-l-8 border-purple-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900 leading-relaxed">
+            <span class="px-3.5 py-1 bg-purple-100 text-purple-900 rounded-xl font-black mr-2">Câu 4</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">More and more people</span>
+            <span class="text-rose-600 font-black underline decoration-4">______ a green lifestyle</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">to protect the Earth.</span>
+          </div>
+          <button onclick="toggleSingleMask(this)" class="btn-pop px-3.5 py-1.5 bg-purple-200 text-purple-950 font-black rounded-xl text-base shrink-0 ml-2">👁️ Che / Mở</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4" data-correct="A">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-purple-100 font-extrabold text-2xl">A. adopt</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-purple-100 font-extrabold text-2xl">B. adapt</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-purple-100 font-extrabold text-2xl">C. make</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 15: GAME 2 - THỬ THÁCH 3 GIÂY (CÂU 5 & 6) -->
+  <section class="slide" data-title="Slide 15: Game 2 - Thử Thách 3s (Câu 5 & 6)" data-stage="⚡ GAME 2: THỬ THÁCH 3S (3/4)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">⚡ GAME 2: THỬ THÁCH 3 GIÂY (CÂU 5 & 6)</h2>
+        <p class="text-base font-bold text-teal-800">Soi 2 chữ sát chỗ trống ➔ Bấm "👁️ Che / Mở cả câu" ➔ Chốt đáp án!</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="toggleAllMasks(this, true)" class="btn-pop px-4 py-2 bg-slate-800 text-white font-black rounded-xl text-sm">🙈 Che râu ria</button>
+        <button onclick="toggleAllMasks(this, false)" class="btn-pop px-4 py-2 bg-amber-500 text-white font-black rounded-xl text-sm">👁️ Mở cả câu</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 my-auto">
+      <!-- Câu 5 -->
+      <div class="game-card p-6 border-l-8 border-pink-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900 leading-relaxed">
+            <span class="px-3.5 py-1 bg-pink-100 text-pink-900 rounded-xl font-black mr-2">Câu 5</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">Bamboo is considered one of</span>
+            <span class="text-rose-600 font-black underline decoration-4">the most ______ building materials</span>.
+          </div>
+          <button onclick="toggleSingleMask(this)" class="btn-pop px-3.5 py-1.5 bg-pink-200 text-pink-950 font-black rounded-xl text-base shrink-0 ml-2">👁️ Che / Mở</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4" data-correct="B">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-pink-100 font-extrabold text-2xl">A. eco-friend</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-pink-100 font-extrabold text-2xl">B. eco-friendly</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-pink-100 font-extrabold text-2xl">C. environment</button>
+        </div>
+      </div>
+
+      <!-- Câu 6 -->
+      <div class="game-card p-6 border-l-8 border-orange-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900 leading-relaxed">
+            <span class="px-3.5 py-1 bg-orange-100 text-orange-900 rounded-xl font-black mr-2">Câu 6</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">We should</span>
+            <span class="text-rose-600 font-black underline decoration-4">cut ______ on</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">plastic bags to reduce white pollution.</span>
+          </div>
+          <button onclick="toggleSingleMask(this)" class="btn-pop px-3.5 py-1.5 bg-orange-200 text-orange-950 font-black rounded-xl text-base shrink-0 ml-2">👁️ Che / Mở</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4" data-correct="A">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-orange-100 font-extrabold text-2xl">A. down</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-orange-100 font-extrabold text-2xl">B. off</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-orange-100 font-extrabold text-2xl">C. up</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 16: GAME 2 - THỬ THÁCH 3 GIÂY (CÂU 7 & 8) -->
+  <section class="slide" data-title="Slide 16: Game 2 - Thử Thách 3s (Câu 7 & 8)" data-stage="⚡ GAME 2: THỬ THÁCH 3S (4/4)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">⚡ GAME 2: THỬ THÁCH 3 GIÂY (CÂU 7 & 8)</h2>
+        <p class="text-base font-bold text-teal-800">2 câu chốt hạ Game 2 — Coi chừng bẫy Câu 8 nhé!</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="toggleAllMasks(this, true)" class="btn-pop px-4 py-2 bg-slate-800 text-white font-black rounded-xl text-sm">🙈 Che râu ria</button>
+        <button onclick="toggleAllMasks(this, false)" class="btn-pop px-4 py-2 bg-amber-500 text-white font-black rounded-xl text-sm">👁️ Mở cả câu</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 my-auto">
+      <!-- Câu 7 -->
+      <div class="game-card p-6 border-l-8 border-teal-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900 leading-relaxed">
+            <span class="px-3.5 py-1 bg-teal-100 text-teal-900 rounded-xl font-black mr-2">Câu 7</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">Students are reminded not to</span>
+            <span class="text-rose-600 font-black underline decoration-4">drop ______</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">in the school yard.</span>
+          </div>
+          <button onclick="toggleSingleMask(this)" class="btn-pop px-3.5 py-1.5 bg-teal-200 text-teal-950 font-black rounded-xl text-base shrink-0 ml-2">👁️ Che / Mở</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4" data-correct="A">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-teal-100 font-extrabold text-2xl">A. litter</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-teal-100 font-extrabold text-2xl">B. chemical</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-teal-100 font-extrabold text-2xl">C. emission</button>
+        </div>
+      </div>
+
+      <!-- Câu 8 -->
+      <div class="game-card p-6 border-l-8 border-indigo-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900 leading-relaxed">
+            <span class="px-3.5 py-1 bg-indigo-100 text-indigo-900 rounded-xl font-black mr-2">Câu 8</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">Solar panels</span>
+            <span class="text-rose-600 font-black underline decoration-4">are ______ used</span>
+            <span class="mask-part bg-slate-800 text-slate-800 rounded px-1">to produce electricity in many countries.</span>
+          </div>
+          <button onclick="toggleSingleMask(this)" class="btn-pop px-3.5 py-1.5 bg-indigo-200 text-indigo-950 font-black rounded-xl text-base shrink-0 ml-2">👁️ Che / Mở</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4" data-correct="C">
+          <button onclick="checkMCQ(this, 'A')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-indigo-100 font-extrabold text-2xl">A. wide</button>
+          <button onclick="checkMCQ(this, 'B')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-indigo-100 font-extrabold text-2xl">B. widen</button>
+          <button onclick="checkMCQ(this, 'C')" class="mcq-btn py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-indigo-100 font-extrabold text-2xl">C. widely</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 17: BƯỚC 3 - SPEED DRILL (CÂU 1 & 2) -->
+  <section class="slide" data-title="Slide 17: Speed Drill (Câu 1 & 2)" data-stage="🎙️ CHẶNG 2: SPEED DRILL (1/3)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">🎙️ SPEED DRILL NGỮ PHÁP UNIT 2 (CÂU 1 & 2)</h2>
+        <p class="text-base font-bold text-rose-700">Đọc to TỪ KHÓA DẤU HIỆU ➔ Gõ đáp án & bấm Check! (+10đ/câu)</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 my-auto">
+      <!-- Câu 1 -->
+      <div class="game-card p-6 border-l-8 border-sky-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900">
+            <span class="px-3.5 py-1 bg-sky-100 text-sky-900 rounded-xl font-black mr-2">Câu 1</span>
+            A: It's very hot in here. — B: I <span class="text-sky-600 font-black">________</span> (turn) on the air conditioner.
+          </div>
+          <button onclick="toggleHintPill(this)" class="btn-pop px-3.5 py-1.5 bg-sky-100 text-sky-900 font-black rounded-xl text-sm">
+            <span class="h-off">💡 Gợi ý dấu hiệu</span>
+            <span class="h-on hidden">⚡ Quyết định tức thời ngay lúc nói!</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Gõ dạng đúng của động từ turn..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-sky-300 focus:border-sky-600 outline-none font-extrabold text-2xl text-slate-900 bg-sky-50/40">
+          <button onclick="checkTextInput(this, ['will turn', '\'ll turn', 'i will turn', 'i\'ll turn'], 'will turn / \'ll turn')" class="btn-pop px-6 py-3.5 bg-sky-600 hover:bg-sky-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'will turn / \'ll turn')" class="btn-pop px-4 py-3.5 bg-amber-200 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-xl"></div>
+      </div>
+
+      <!-- Câu 2 -->
+      <div class="game-card p-6 border-l-8 border-amber-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900">
+            <span class="px-3.5 py-1 bg-amber-100 text-amber-900 rounded-xl font-black mr-2">Câu 2</span>
+            Look at those black clouds! It <span class="text-amber-600 font-black">________</span> (rain) soon.
+          </div>
+          <button onclick="toggleHintPill(this)" class="btn-pop px-3.5 py-1.5 bg-amber-100 text-amber-900 font-black rounded-xl text-sm">
+            <span class="h-off">💡 Gợi ý dấu hiệu</span>
+            <span class="h-on hidden">⛈️ Look at those black clouds! (Có bằng chứng)</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Gõ dạng đúng của động từ rain..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-amber-300 focus:border-amber-600 outline-none font-extrabold text-2xl text-slate-900 bg-amber-50/40">
+          <button onclick="checkTextInput(this, ['is going to rain', '\'s going to rain', 'it is going to rain', 'it\'s going to rain'], 'is going to rain')" class="btn-pop px-6 py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'is going to rain')" class="btn-pop px-4 py-3.5 bg-amber-200 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-xl"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 18: BƯỚC 3 - SPEED DRILL (CÂU 3 & 4) -->
+  <section class="slide" data-title="Slide 18: Speed Drill (Câu 3 & 4)" data-stage="🎙️ CHẶNG 2: SPEED DRILL (2/3)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">🎙️ SPEED DRILL NGỮ PHÁP UNIT 2 (CÂU 3 & 4)</h2>
+        <p class="text-base font-bold text-rose-700">Đọc to TỪ KHÓA DẤU HIỆU ➔ Gõ đáp án & bấm Check! (+10đ/câu)</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 my-auto">
+      <!-- Câu 3 -->
+      <div class="game-card p-6 border-l-8 border-emerald-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900">
+            <span class="px-3.5 py-1 bg-emerald-100 text-emerald-900 rounded-xl font-black mr-2">Câu 3</span>
+            They have already bought the tickets. They <span class="text-emerald-600 font-black">________</span> (visit) Ha Long Bay.
+          </div>
+          <button onclick="toggleHintPill(this)" class="btn-pop px-3.5 py-1.5 bg-emerald-100 text-emerald-900 font-black rounded-xl text-sm">
+            <span class="h-off">💡 Gợi ý dấu hiệu</span>
+            <span class="h-on hidden">🎫 already bought the tickets (Kế hoạch đã mua vé)</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Gõ dạng đúng của động từ visit..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-emerald-300 focus:border-emerald-600 outline-none font-extrabold text-2xl text-slate-900 bg-emerald-50/40">
+          <button onclick="checkTextInput(this, ['are going to visit', '\'re going to visit', 'they are going to visit', 'they\'re going to visit'], 'are going to visit')" class="btn-pop px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'are going to visit')" class="btn-pop px-4 py-3.5 bg-amber-200 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-xl"></div>
+      </div>
+
+      <!-- Câu 4 -->
+      <div class="game-card p-6 border-l-8 border-pink-500 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900">
+            <span class="px-3.5 py-1 bg-pink-100 text-pink-900 rounded-xl font-black mr-2">Câu 4</span>
+            I think wind energy <span class="text-pink-600 font-black">________</span> (be) the main energy of the future.
+          </div>
+          <button onclick="toggleHintPill(this)" class="btn-pop px-3.5 py-1.5 bg-pink-100 text-pink-900 font-black rounded-xl text-sm">
+            <span class="h-off">💡 Gợi ý dấu hiệu</span>
+            <span class="h-on hidden">💭 I think (Dự đoán theo quan điểm cá nhân)</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="Gõ dạng đúng của động từ be..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-pink-300 focus:border-pink-600 outline-none font-extrabold text-2xl text-slate-900 bg-pink-50/40">
+          <button onclick="checkTextInput(this, ['will be', '\'ll be'], 'will be')" class="btn-pop px-6 py-3.5 bg-pink-600 hover:bg-pink-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'will be')" class="btn-pop px-4 py-3.5 bg-amber-200 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-xl"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 19: BƯỚC 3 - SPEED DRILL CHUYỂN BỊ ĐỘNG (CÂU 5 & 6) -->
+  <section class="slide" data-title="Slide 19: Speed Drill - Chuyển Bị Động (5 & 6)" data-stage="🎙️ CHẶNG 2: SPEED DRILL (3/3)">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">🔄 SPEED DRILL: CHUYỂN CÂU BỊ ĐỘNG (CÂU 5 & 6)</h2>
+        <p class="text-base font-bold text-rose-700">Áp dụng 3 bước biến hình — Tuyệt đối không quên TO BE nhé!</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 my-auto">
+      <!-- Câu 5 -->
+      <div class="game-card p-6 border-l-8 border-purple-500 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900">
+            <span class="px-3.5 py-1 bg-purple-100 text-purple-900 rounded-xl font-black mr-2">Câu 5</span>
+            The students <span class="text-purple-600 underline">are cleaning</span> the school playground.
+          </div>
+          <button onclick="toggleHintPill(this)" class="btn-pop px-3.5 py-1.5 bg-purple-100 text-purple-900 font-black rounded-xl text-sm">
+            <span class="h-off">💡 Gợi ý thì</span>
+            <span class="h-on hidden">Hiện tại tiếp diễn: am/is/are + BEING + V3/ed</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="The school playground..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-purple-300 focus:border-purple-600 outline-none font-extrabold text-xl text-slate-900 bg-purple-50/40">
+          <button onclick="checkTextInput(this, ['the school playground is being cleaned by the students', 'the school playground is being cleaned by the students.', 'is being cleaned'], 'The school playground is being cleaned by the students.')" class="btn-pop px-6 py-3.5 bg-purple-600 hover:bg-purple-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'The school playground is being cleaned by the students.')" class="btn-pop px-4 py-3.5 bg-amber-200 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-lg"></div>
+      </div>
+
+      <!-- Câu 6 -->
+      <div class="game-card p-6 border-l-8 border-rose-500 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <div class="text-2xl font-extrabold text-slate-900">
+            <span class="px-3.5 py-1 bg-rose-100 text-rose-900 rounded-xl font-black mr-2">Câu 6</span>
+            The Youth Union <span class="text-rose-600 underline">will organise</span> a green event.
+          </div>
+          <button onclick="toggleHintPill(this)" class="btn-pop px-3.5 py-1.5 bg-rose-100 text-rose-900 font-black rounded-xl text-sm">
+            <span class="h-off">💡 Gợi ý thì</span>
+            <span class="h-on hidden">Tương lai đơn: will + BE + V3/ed</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="text" placeholder="A green event..." class="flex-1 px-5 py-3 rounded-2xl border-2 border-rose-300 focus:border-rose-600 outline-none font-extrabold text-xl text-slate-900 bg-rose-50/40">
+          <button onclick="checkTextInput(this, ['a green event will be organised by the youth union', 'a green event will be organised by the youth union.', 'a green event will be organized by the youth union', 'a green event will be organized by the youth union.', 'will be organised', 'will be organized'], 'A green event will be organised by the Youth Union.')" class="btn-pop px-6 py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-2xl text-xl shadow">✅ Check</button>
+          <button onclick="revealInputAnswer(this, 'A green event will be organised by the Youth Union.')" class="btn-pop px-4 py-3.5 bg-amber-200 text-amber-950 font-black rounded-2xl text-lg">👁️ Đáp án</button>
+        </div>
+        <div class="input-feedback hidden font-black text-lg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 20: NGHỈ GIẢI LAO 5 PHÚT GIỮA GIỜ -->
+  <section class="slide" data-title="Slide 20: Nghỉ Giải Lao 5 Phút" data-stage="☕ NGHỈ GIẢI LAO 5 PHÚT">
+    <div class="flex-1 flex flex-col items-center justify-center text-center gap-4">
+      <div class="text-7xl animate-bounce">🧃🌿🧘‍♀️</div>
+      <h2 class="text-4xl font-black text-emerald-950">NGHỈ GIẢI LAO 5 PHÚT — NẠP NĂNG LƯỢNG CA 2!</h2>
+      <div class="px-6 py-2 bg-purple-100 text-purple-900 font-black rounded-2xl text-xl border-2 border-purple-300">
+        🏆 Điểm hiện tại của Ly sau Ca 1: <span id="break-score-display" class="text-rose-600 text-2xl">0 / 400đ</span>
+      </div>
+      <p class="text-xl font-extrabold text-teal-900 max-w-3xl bg-white/90 px-6 py-3 rounded-2xl border-2 border-emerald-300">
+        Đứng dậy vươn vai, uống ngụm nước, nhìn ra xa cho đỡ mỏi mắt nhé! <br>
+        <span class="text-rose-600">📌 Nhắc nhở: Bấm lại link Zoom cũ để vào Ca 2 chiến nốt 2 vòng Game cuối!</span>
+      </p>
+
+      <div class="game-card px-12 py-5 border-4 border-amber-400 bg-gradient-to-b from-white to-amber-50 flex flex-col items-center gap-3">
+        <div id="break-timer" class="text-7xl font-black text-amber-600 tracking-widest">05:00</div>
+        <div class="flex gap-4">
+          <button onclick="startBreakTimer()" class="btn-pop px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-2xl text-lg shadow">▶️ Bắt đầu 5 phút</button>
+          <button onclick="resetBreakTimer()" class="btn-pop px-6 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-black rounded-2xl text-lg">🔄 Reset 05:00</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 21: THỰC CHIẾN CK1 - ĐỌC ĐIỀN TỜ RƠI (CÂU 1 & 2) -->
+  <section class="slide" data-title="Slide 21: Đọc Điền Tờ Rơi (Câu 1 & 2)" data-stage="📰 CHẶNG 3A: TỜ RƠI (1/3)">
+    <div class="flex items-center justify-between">
+      <h2 class="text-3xl font-black text-emerald-950">📰 THỰC CHIẾN CK1: ĐỌC ĐIỀN TỜ RƠI (CÂU 1 & 2)</h2>
+      <span class="px-4 py-1.5 bg-amber-100 text-amber-900 font-black rounded-xl text-base">Mẹo: Soi 2 chữ kề chỗ trống!</span>
+    </div>
+
+    <div class="grid grid-cols-12 gap-5 my-auto">
+      <!-- Cột trái: Đoạn Tờ rơi -->
+      <div class="col-span-6 game-card p-6 bg-gradient-to-br from-emerald-50 via-white to-amber-50 border-4 border-emerald-400 flex flex-col justify-center">
+        <div class="text-center font-black text-emerald-800 text-xl pb-2 mb-3 border-b-2 border-dashed border-emerald-400">
+          🌱 GO GREEN & STAY SAFE LEAFLET 🌱
+        </div>
+        <p class="text-xl font-extrabold text-slate-900 leading-relaxed">
+          Be prepared <span class="leaflet-b1 px-2.5 py-0.5 bg-amber-300 text-amber-950 rounded-xl font-black ring-4 ring-amber-400">(1) ______</span> natural disasters like tornadoes or earthquakes! Our Emergency Kit has everything you need to stay safe: a flashlight to help you see in <span class="leaflet-b2 px-2.5 py-0.5 bg-amber-300 text-amber-950 rounded-xl font-black ring-4 ring-amber-400">(2) ______</span> dark, a first aid box, and a multipurpose tool with <span class="leaflet-b3 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-xl font-black">(3) ______</span> features. Also, our Go Green Club <span class="leaflet-b4 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-xl font-black">(4) ______</span> a clean-up event this weekend. All students are encouraged <span class="leaflet-b5 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-xl font-black">(5) ______</span> reusable bottles and help <span class="leaflet-b6 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-xl font-black">(6) ______</span> litter in the school yard.
+        </p>
+      </div>
+
+      <!-- Cột phải: Câu 1 & Câu 2 -->
+      <div class="col-span-6 flex flex-col justify-center gap-5">
+        <div class="game-card p-6 border-l-8 border-amber-500 flex flex-col gap-4">
+          <div class="text-2xl font-black text-slate-900">
+            <span class="px-3 py-1 bg-amber-100 text-amber-900 rounded-xl mr-2">Chỗ (1)</span>
+            Be prepared <span class="text-amber-600">______</span> natural disasters...
+          </div>
+          <div class="grid grid-cols-3 gap-3" data-correct="A" data-bclass="leaflet-b1">
+            <button onclick="checkLeafletSync(this, 'A', '(1) for')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-amber-100 font-black text-2xl">A. for</button>
+            <button onclick="checkLeafletSync(this, 'B', '(1) on')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-amber-100 font-black text-2xl">B. on</button>
+            <button onclick="checkLeafletSync(this, 'C', '(1) at')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-amber-100 font-black text-2xl">C. at</button>
+          </div>
+        </div>
+
+        <div class="game-card p-6 border-l-8 border-sky-500 flex flex-col gap-4">
+          <div class="text-2xl font-black text-slate-900">
+            <span class="px-3 py-1 bg-sky-100 text-sky-900 rounded-xl mr-2">Chỗ (2)</span>
+            ...to help you see in <span class="text-sky-600">______</span> dark...
+          </div>
+          <div class="grid grid-cols-3 gap-3" data-correct="C" data-bclass="leaflet-b2">
+            <button onclick="checkLeafletSync(this, 'A', '(2) a')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-sky-100 font-black text-2xl">A. a</button>
+            <button onclick="checkLeafletSync(this, 'B', '(2) an')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-sky-100 font-black text-2xl">B. an</button>
+            <button onclick="checkLeafletSync(this, 'C', '(2) the')" class="mcq-btn py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-sky-100 font-black text-2xl">C. the</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 22: THỰC CHIẾN CK1 - ĐỌC ĐIỀN TỜ RƠI (CÂU 3 & 4) -->
+  <section class="slide" data-title="Slide 22: Đọc Điền Tờ Rơi (Câu 3 & 4)" data-stage="📰 CHẶNG 3A: TỜ RƠI (2/3)">
+    <div class="flex items-center justify-between">
+      <h2 class="text-3xl font-black text-emerald-950">📰 THỰC CHIẾN CK1: ĐỌC ĐIỀN TỜ RƠI (CÂU 3 & 4)</h2>
+      <span class="px-4 py-1.5 bg-purple-100 text-purple-900 font-black rounded-xl text-base">Soi từ loại & thì của tờ rơi!</span>
+    </div>
+
+    <div class="grid grid-cols-12 gap-5 my-auto">
+      <div class="col-span-6 game-card p-6 bg-gradient-to-br from-emerald-50 via-white to-amber-50 border-4 border-emerald-400 flex flex-col justify-center">
+        <div class="text-center font-black text-emerald-800 text-xl pb-2 mb-3 border-b-2 border-dashed border-emerald-400">
+          🌱 GO GREEN & STAY SAFE LEAFLET 🌱
+        </div>
+        <p class="text-xl font-extrabold text-slate-900 leading-relaxed">
+          Be prepared <span class="leaflet-b1 px-2.5 py-0.5 bg-emerald-500 text-white rounded-xl font-black">(1) for</span> natural disasters like tornadoes or earthquakes! Our Emergency Kit has everything you need to stay safe: a flashlight to help you see in <span class="leaflet-b2 px-2.5 py-0.5 bg-emerald-500 text-white rounded-xl font-black">(2) the</span> dark, a first aid box, and a multipurpose tool with <span class="leaflet-b3 px-2.5 py-0.5 bg-amber-300 text-amber-950 rounded-xl font-black ring-4 ring-amber-400">(3) ______</span> features. Also, our Go Green Club <span class="leaflet-b4 px-2.5 py-0.5 bg-amber-300 text-amber-950 rounded-xl font-black ring-4 ring-amber-400">(4) ______</span> a clean-up event this weekend. All students are encouraged <span class="leaflet-b5 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-xl font-black">(5) ______</span> reusable bottles and help <span class="leaflet-b6 px-2 py-0.5 bg-slate-200 text-slate-700 rounded-xl font-black">(6) ______</span> litter in the school yard.
+        </p>
+      </div>
+
+      <div class="col-span-6 flex flex-col justify-center gap-5">
+        <div class="game-card p-6 border-l-8 border-purple-500 flex flex-col gap-4">
+          <div class="text-2xl font-black text-slate-900">
+            <span class="px-3 py-1 bg-purple-100 text-purple-900 rounded-xl mr-2">Chỗ (3)</span>
+            ...a multipurpose tool with <span class="text-purple-600">______</span> features.
+          </div>
+          <div class="grid grid-cols-3 gap-3" data-correct="B" data-bclass="leaflet-b3">
+            <button onclick="checkLeafletSync(this, 'A', '(3) use')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-purple-100 font-black text-xl">A. use</button>
+            <button onclick="checkLeafletSync(this, 'B', '(3) useful')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-purple-100 font-black text-xl">B. useful</button>
+            <button onclick="checkLeafletSync(this, 'C', '(3) usefully')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-purple-100 font-black text-xl">C. usefully</button>
+          </div>
+        </div>
+
+        <div class="game-card p-6 border-l-8 border-emerald-500 flex flex-col gap-4">
+          <div class="text-2xl font-black text-slate-900">
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-900 rounded-xl mr-2">Chỗ (4)</span>
+            Our Go Green Club <span class="text-emerald-600">______</span> an event this weekend.
+          </div>
+          <div class="grid grid-cols-1 gap-2.5" data-correct="B" data-bclass="leaflet-b4">
+            <button onclick="checkLeafletSync(this, 'A', '(4) will organise')" class="mcq-btn py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-black text-xl text-left">A. will organise</button>
+            <button onclick="checkLeafletSync(this, 'B', '(4) is going to organise')" class="mcq-btn py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-black text-xl text-left">B. is going to organise</button>
+            <button onclick="checkLeafletSync(this, 'C', '(4) organised')" class="mcq-btn py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-emerald-100 font-black text-xl text-left">C. organised</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 23: THỰC CHIẾN CK1 - ĐỌC ĐIỀN TỜ RƠI (CÂU 5 & 6) -->
+  <section class="slide" data-title="Slide 23: Đọc Điền Tờ Rơi (Câu 5 & 6)" data-stage="📰 CHẶNG 3A: TỜ RƠI (3/3)">
+    <div class="flex items-center justify-between">
+      <h2 class="text-3xl font-black text-emerald-950">📰 THỰC CHIẾN CK1: ĐỌC ĐIỀN TỜ RƠI (CÂU 5 & 6)</h2>
+      <span class="px-4 py-1.5 bg-rose-100 text-rose-900 font-black rounded-xl text-base">2 câu chốt hạ bài Tờ rơi!</span>
+    </div>
+
+    <div class="grid grid-cols-12 gap-5 my-auto">
+      <div class="col-span-6 game-card p-6 bg-gradient-to-br from-emerald-50 via-white to-amber-50 border-4 border-emerald-400 flex flex-col justify-center">
+        <div class="text-center font-black text-emerald-800 text-xl pb-2 mb-3 border-b-2 border-dashed border-emerald-400">
+          🌱 GO GREEN & STAY SAFE LEAFLET 🌱
+        </div>
+        <p class="text-xl font-extrabold text-slate-900 leading-relaxed">
+          Be prepared <span class="leaflet-b1 px-2.5 py-0.5 bg-emerald-500 text-white rounded-xl font-black">(1) for</span> natural disasters like tornadoes or earthquakes! Our Emergency Kit has everything you need to stay safe: a flashlight to help you see in <span class="leaflet-b2 px-2.5 py-0.5 bg-emerald-500 text-white rounded-xl font-black">(2) the</span> dark, a first aid box, and a multipurpose tool with <span class="leaflet-b3 px-2.5 py-0.5 bg-emerald-500 text-white rounded-xl font-black">(3) useful</span> features. Also, our Go Green Club <span class="leaflet-b4 px-2.5 py-0.5 bg-emerald-500 text-white rounded-xl font-black">(4) is going to organise</span> a clean-up event this weekend. All students are encouraged <span class="leaflet-b5 px-2.5 py-0.5 bg-amber-300 text-amber-950 rounded-xl font-black ring-4 ring-amber-400">(5) ______</span> reusable bottles and help <span class="leaflet-b6 px-2 py-0.5 bg-amber-300 text-amber-950 rounded-xl font-black ring-4 ring-amber-400">(6) ______</span> litter in the school yard.
+        </p>
+      </div>
+
+      <div class="col-span-6 flex flex-col justify-center gap-5">
+        <div class="game-card p-6 border-l-8 border-pink-500 flex flex-col gap-4">
+          <div class="text-2xl font-black text-slate-900">
+            <span class="px-3 py-1 bg-pink-100 text-pink-900 rounded-xl mr-2">Chỗ (5)</span>
+            All students are encouraged <span class="text-pink-600">______</span> bottles...
+          </div>
+          <div class="grid grid-cols-3 gap-3" data-correct="C" data-bclass="leaflet-b5">
+            <button onclick="checkLeafletSync(this, 'A', '(5) bring')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-pink-100 font-black text-xl">A. bring</button>
+            <button onclick="checkLeafletSync(this, 'B', '(5) bringing')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-pink-100 font-black text-xl">B. bringing</button>
+            <button onclick="checkLeafletSync(this, 'C', '(5) to bring')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-pink-100 font-black text-xl">C. to bring</button>
+          </div>
+        </div>
+
+        <div class="game-card p-6 border-l-8 border-teal-500 flex flex-col gap-4">
+          <div class="text-2xl font-black text-slate-900">
+            <span class="px-3 py-1 bg-teal-100 text-teal-900 rounded-xl mr-2">Chỗ (6)</span>
+            ...and help <span class="text-teal-600">______</span> litter in the school yard.
+          </div>
+          <div class="grid grid-cols-3 gap-3" data-correct="A" data-bclass="leaflet-b6">
+            <button onclick="checkLeafletSync(this, 'A', '(6) pick up')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-teal-100 font-black text-xl">A. pick up</button>
+            <button onclick="checkLeafletSync(this, 'B', '(6) cut down')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-teal-100 font-black text-xl">B. cut down</button>
+            <button onclick="checkLeafletSync(this, 'C', '(6) turn off')" class="mcq-btn py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-teal-100 font-black text-xl">C. turn off</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 24: GAME 3 - THỢ LẮP RÁP ĐOẠN VĂN -->
+  <section class="slide" data-title="Slide 24: Game 3 - Thợ Lắp Ráp Đoạn Văn" data-stage="🧩 GAME 3: THỢ LẮP RÁP">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-2xl font-black text-purple-950">🧩 GAME 3: THỢ LẮP RÁP ĐOẠN VĂN (+20đ/bài | +10đ giải thích)</h2>
+        <div class="flex gap-2 mt-1">
+          <span class="px-3 py-1 bg-sky-100 text-sky-900 font-extrabold rounded-xl text-sm">1️⃣ Nhìn đầu</span>
+          <span class="px-3 py-1 bg-rose-100 text-rose-900 font-extrabold rounded-xl text-sm">2️⃣ Chốt đuôi</span>
+          <span class="px-3 py-1 bg-amber-100 text-amber-900 font-extrabold rounded-xl text-sm">3️⃣ Tìm cặp dính (Firstly ➔ In addition ➔ Finally)</span>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="switchArrangeTab(0)" id="arr-tab-0" class="btn-pop px-4 py-2 bg-purple-600 text-white font-black rounded-xl text-base">Bài 1</button>
+        <button onclick="switchArrangeTab(1)" id="arr-tab-1" class="btn-pop px-4 py-2 bg-purple-100 text-purple-900 font-black rounded-xl text-base">Bài 2</button>
+        <button onclick="switchArrangeTab(2)" id="arr-tab-2" class="btn-pop px-4 py-2 bg-purple-100 text-purple-900 font-black rounded-xl text-base">Bài 3</button>
+      </div>
+    </div>
+
+    <div id="arrange-workspace" class="game-card p-5 my-auto border-4 border-purple-300 flex flex-col gap-3">
+      <!-- Render bằng JS -->
+    </div>
+  </section>
+
+  <!-- SLIDE 25: GAME 4 - ĐẤU TRƯỜNG 60 GIÂY (VÒNG 1: PHÁT ÂM & TỪ VỰNG) -->
+  <section class="slide" data-title="Slide 25: Game 4 - Đấu Trường 60s (Vòng 1)" data-stage="🔥 GAME 4: ĐẤU TRƯỜNG VÒNG 1">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-sky-900">🔥 ĐẤU TRƯỜNG 60 GIÂY — VÒNG 1: PHÁT ÂM & TỪ VỰNG</h2>
+        <p class="text-base font-bold text-slate-700">Bắn tốc độ 4 câu trong 60s! Đúng: +10đ | Giải thích: +5đ</p>
+      </div>
+      <button onclick="startTimer(60)" class="btn-pop px-6 py-3 bg-gradient-to-r from-sky-500 to-blue-600 text-white font-black rounded-2xl shadow-lg text-lg border-2 border-white">⏱️ BẮT ĐẦU 60 GIÂY</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-5 my-auto">
+      <!-- Câu 1 -->
+      <div class="game-card p-5 border-t-8 border-sky-500 flex flex-col justify-between gap-3">
+        <div class="text-xl font-black text-slate-900">1. Chọn từ có cụm phụ âm đầu khác:</div>
+        <div class="grid grid-cols-2 gap-2" data-correct="C">
+          <div class="flex gap-1"><button onclick="checkMCQ(this, 'A')" class="mcq-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 font-extrabold text-lg text-left">A. clean</button><button onclick="speakText('clean', this)" class="btn-pop px-2.5 rounded-xl bg-sky-100">🔊</button></div>
+          <div class="flex gap-1"><button onclick="checkMCQ(this, 'B')" class="mcq-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 font-extrabold text-lg text-left">B. club</button><button onclick="speakText('club', this)" class="btn-pop px-2.5 rounded-xl bg-sky-100">🔊</button></div>
+          <div class="flex gap-1"><button onclick="checkMCQ(this, 'C')" class="mcq-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 font-extrabold text-lg text-left">C. plastic</button><button onclick="speakText('plastic', this)" class="btn-pop px-2.5 rounded-xl bg-sky-100">🔊</button></div>
+          <div class="flex gap-1"><button onclick="checkMCQ(this, 'D')" class="mcq-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 font-extrabold text-lg text-left">D. class</button><button onclick="speakText('class', this)" class="btn-pop px-2.5 rounded-xl bg-sky-100">🔊</button></div>
+        </div>
+      </div>
+
+      <!-- Câu 2 -->
+      <div class="game-card p-5 border-t-8 border-indigo-500 flex flex-col justify-between gap-3">
+        <div class="text-xl font-black text-slate-900">2. Chọn từ có trọng âm khác:</div>
+        <div class="grid grid-cols-2 gap-2" data-correct="D">
+          <div class="flex gap-1"><button onclick="checkMCQ(this, 'A')" class="mcq-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 font-extrabold text-lg text-left">A. protect</button><button onclick="speakText('protect', this)" class="btn-pop px-2.5 rounded-xl bg-indigo-100">🔊</button></div>
+          <div class="flex gap-1"><button onclick="checkMCQ(this, 'B')" class="mcq-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 font-extrabold text-lg text-left">B. recycle</button><button onclick="speakText('recycle', this)" class="btn-pop px-2.5 rounded-xl bg-indigo-100">🔊</button></div>
+          <div class="flex gap-1"><button onclick="checkMCQ(this, 'C')" class="mcq-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 font-extrabold text-lg text-left">C. reduce</button><button onclick="speakText('reduce', this)" class="btn-pop px-2.5 rounded-xl bg-indigo-100">🔊</button></div>
+          <div class="flex gap-1"><button onclick="checkMCQ(this, 'D')" class="mcq-btn flex-1 py-2 px-3 rounded-xl bg-slate-100 font-extrabold text-lg text-left">D. lifestyle</button><button onclick="speakText('lifestyle', this)" class="btn-pop px-2.5 rounded-xl bg-indigo-100">🔊</button></div>
+        </div>
+      </div>
+
+      <!-- Câu 3 -->
+      <div class="game-card p-5 border-t-8 border-emerald-500 flex flex-col justify-between gap-3">
+        <div class="text-2xl font-black text-slate-900">3. Điền giới từ: <span class="text-emerald-700">cut ________ on</span> (cắt giảm)</div>
+        <div class="flex gap-2">
+          <input type="text" placeholder="Gõ 1 từ..." class="flex-1 px-4 py-2 rounded-xl border-2 border-emerald-300 font-black text-xl">
+          <button onclick="checkTextInput(this, ['down', 'cut down on'], 'down')" class="btn-pop px-5 py-2 bg-emerald-600 text-white font-black rounded-xl text-lg">✅ Check</button>
+        </div>
+        <div class="input-feedback hidden font-black text-base"></div>
+      </div>
+
+      <!-- Câu 4 -->
+      <div class="game-card p-5 border-t-8 border-amber-500 flex flex-col justify-between gap-3">
+        <div class="text-2xl font-black text-slate-900">4. Điền danh từ: <span class="text-amber-700">carbon ________</span> (dấu chân cacbon)</div>
+        <div class="flex gap-2">
+          <input type="text" placeholder="Gõ 1 từ..." class="flex-1 px-4 py-2 rounded-xl border-2 border-amber-300 font-black text-xl">
+          <button onclick="checkTextInput(this, ['footprint', 'carbon footprint'], 'footprint')" class="btn-pop px-5 py-2 bg-amber-600 text-white font-black rounded-xl text-lg">✅ Check</button>
+        </div>
+        <div class="input-feedback hidden font-black text-base"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 26: GAME 4 - ĐẤU TRƯỜNG 60 GIÂY (VÒNG 2: NGỮ PHÁP & WORD FORMS) -->
+  <section class="slide" data-title="Slide 26: Game 4 - Đấu Trường 60s (Vòng 2)" data-stage="🔥 GAME 4: ĐẤU TRƯỜNG VÒNG 2">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-rose-900">🔥 ĐẤU TRƯỜNG 60 GIÂY — VÒNG 2: NGỮ PHÁP & WORD FORMS</h2>
+        <p class="text-base font-bold text-slate-700">Coi chừng 4 cái bẫy kinh điển — Gõ đáp án và bấm Check!</p>
+      </div>
+      <button onclick="startTimer(60)" class="btn-pop px-6 py-3 bg-gradient-to-r from-rose-500 to-orange-500 text-white font-black rounded-2xl shadow-lg text-lg border-2 border-white">⏱️ BẮT ĐẦU 60 GIÂY</button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-5 my-auto">
+      <!-- Câu 1 -->
+      <div class="game-card p-5 border-t-8 border-amber-500 flex flex-col justify-between gap-3">
+        <div class="text-xl font-extrabold text-slate-900">1. Look at the sun! It <span class="text-amber-600 font-black">________</span> (be) a beautiful day.</div>
+        <div class="flex gap-2">
+          <input type="text" placeholder="Gõ đáp án..." class="flex-1 px-4 py-2 rounded-xl border-2 border-amber-300 font-black text-xl">
+          <button onclick="checkTextInput(this, ['is going to be', '\'s going to be'], 'is going to be')" class="btn-pop px-5 py-2 bg-amber-600 text-white font-black rounded-xl text-lg">✅ Check</button>
+        </div>
+        <div class="input-feedback hidden font-black text-base"></div>
+      </div>
+
+      <!-- Câu 2 -->
+      <div class="game-card p-5 border-t-8 border-emerald-500 flex flex-col justify-between gap-3">
+        <div class="text-xl font-extrabold text-slate-900">2. Bị động: Paper <span class="text-emerald-600 font-black">________</span> (recycle) every day in this factory.</div>
+        <div class="flex gap-2">
+          <input type="text" placeholder="Gõ đáp án..." class="flex-1 px-4 py-2 rounded-xl border-2 border-emerald-300 font-black text-xl">
+          <button onclick="checkTextInput(this, ['is recycled'], 'is recycled')" class="btn-pop px-5 py-2 bg-emerald-600 text-white font-black rounded-xl text-lg">✅ Check</button>
+        </div>
+        <div class="input-feedback hidden font-black text-base"></div>
+      </div>
+
+      <!-- Câu 3 -->
+      <div class="game-card p-5 border-t-8 border-purple-500 flex flex-col justify-between gap-3">
+        <div class="text-xl font-extrabold text-slate-900">3. Plastic bags are <span class="text-purple-600 font-black">________</span> (harm) to sea animals.</div>
+        <div class="flex gap-2">
+          <input type="text" placeholder="Gõ đáp án..." class="flex-1 px-4 py-2 rounded-xl border-2 border-purple-300 font-black text-xl">
+          <button onclick="checkTextInput(this, ['harmful'], 'harmful')" class="btn-pop px-5 py-2 bg-purple-600 text-white font-black rounded-xl text-lg">✅ Check</button>
+        </div>
+        <div class="input-feedback hidden font-black text-base"></div>
+      </div>
+
+      <!-- Câu 4 -->
+      <div class="game-card p-5 border-t-8 border-rose-500 flex flex-col justify-between gap-3">
+        <div class="text-xl font-extrabold text-slate-900">4. Sửa lỗi: <span class="text-rose-600 underline">Is</span> your sister go to school by bus every day?</div>
+        <div class="flex gap-2">
+          <input type="text" placeholder="Sửa từ sai..." class="flex-1 px-4 py-2 rounded-xl border-2 border-rose-300 font-black text-xl">
+          <button onclick="checkTextInput(this, ['does', 'is -> does', 'is ➔ does', 'does your sister', 'does your sister go to school by bus every day', 'does your sister go to school by bus every day?'], 'Is ➔ Does')" class="btn-pop px-5 py-2 bg-rose-600 text-white font-black rounded-xl text-lg">✅ Check</button>
+        </div>
+        <div class="input-feedback hidden font-black text-base"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 27: SPEAKING 2 PHÚT PHẢN XẠ NGẮN CK1 -->
+  <section class="slide" data-title="Slide 27: Speaking 2 Phút CK1" data-stage="🎙️ CHẶNG 4: SPEAKING CK1">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">🎙️ SPEAKING 2 PHÚT: PHẢN XẠ NÓI CUỐI KỲ I</h2>
+        <p class="text-base font-bold text-teal-800">Đúng khung 3 câu: +20đ | Gài ≥ 2 cụm Unit 2: +10đ</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="startTimer(45)" class="btn-pop px-4 py-2 bg-amber-500 text-white font-black rounded-xl text-sm">⏱️ 45s Nhẩm ý</button>
+        <button onclick="toggleRuleBox('speaking-samples')" class="btn-pop px-4 py-2 bg-purple-600 text-white font-black rounded-xl text-sm">📖 Ẩn/Hiện 2 Bài Mẫu</button>
+        <button onclick="addScore(30, true)" class="btn-pop px-4 py-2 bg-emerald-500 text-white font-black rounded-xl text-sm">🌟 +30đ Speaking</button>
+      </div>
+    </div>
+
+    <div class="game-card p-4 bg-gradient-to-r from-teal-600 to-emerald-600 text-white text-center shadow-lg border-2 border-white flex items-center justify-center gap-3">
+      <div class="text-3xl font-black">"What can students do to live green at school?"</div>
+      <button onclick="speakText('What can students do to live green at school?', this)" class="btn-pop px-3.5 py-2 bg-white text-emerald-800 font-black rounded-xl text-lg">🔊</button>
+    </div>
+
+    <div class="grid grid-cols-12 gap-4 my-auto">
+      <div class="col-span-6 game-card p-5 border-l-8 border-amber-400 flex flex-col justify-center gap-3">
+        <div class="font-black text-amber-900 text-xl">🪜 KHUNG TRẢ LỜI 3 TỪ NỐI:</div>
+        <div class="bg-amber-50 p-3 rounded-2xl font-extrabold text-slate-900 text-xl">1️⃣ <span class="text-rose-600 font-black">Firstly,</span> we should + V0...</div>
+        <div class="bg-sky-50 p-3 rounded-2xl font-extrabold text-slate-900 text-xl">2️⃣ <span class="text-sky-600 font-black">Second / In addition,</span> we can + V0...</div>
+        <div class="bg-emerald-50 p-3 rounded-2xl font-extrabold text-slate-900 text-xl">3️⃣ <span class="text-emerald-600 font-black">Finally,</span> we should + V0...</div>
+      </div>
+
+      <div class="col-span-6 game-card p-5 border-l-8 border-emerald-500 flex flex-col justify-center gap-3">
+        <div class="font-black text-emerald-900 text-xl">🌿 CỤM TỪ UNIT 2 (Bấm loa nghe mẫu):</div>
+        <div class="grid grid-cols-2 gap-2.5 text-lg font-extrabold">
+          <button onclick="speakText('pick up litter', this)" class="btn-pop text-left bg-emerald-50 hover:bg-emerald-100 p-3 rounded-2xl border-2 border-emerald-200">🔊 <b>pick up litter</b><br><span class="text-sm text-slate-500">nhặt rác</span></button>
+          <button onclick="speakText('cut down on plastic bags and bottles', this)" class="btn-pop text-left bg-pink-50 hover:bg-pink-100 p-3 rounded-2xl border-2 border-pink-200">🔊 <b>cut down on plastic</b><br><span class="text-sm text-slate-500">giảm đồ nhựa</span></button>
+          <button onclick="speakText('turn off lights and fans', this)" class="btn-pop text-left bg-amber-50 hover:bg-amber-100 p-3 rounded-2xl border-2 border-amber-200">🔊 <b>turn off lights and fans</b><br><span class="text-sm text-slate-500">tắt đèn và quạt</span></button>
+          <button onclick="speakText('plant more trees', this)" class="btn-pop text-left bg-sky-50 hover:bg-sky-100 p-3 rounded-2xl border-2 border-sky-200">🔊 <b>plant more trees</b><br><span class="text-sm text-slate-500">trồng thêm cây</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="speaking-samples" class="hidden grid grid-cols-2 gap-3 bg-white p-3.5 rounded-2xl border-4 border-purple-300 text-sm font-extrabold text-slate-900">
+      <div class="bg-purple-50 p-3 rounded-xl">
+        <div class="flex justify-between items-center text-purple-800 font-black mb-1">
+          <span>⭐ Mẫu 1 (Cơ bản — Chuẩn 3 câu):</span>
+          <button onclick="speakText('There are many things students can do to live green at school. Firstly, we should pick up litter and put it into recycling bins. Second, we can cut down on plastic use by bringing reusable water bottles. Finally, we should turn off lights and fans when leaving the classroom to save energy.', this)" class="px-2 py-0.5 bg-purple-600 text-white rounded-lg text-xs">🔊 Đọc mẫu 1</button>
+        </div>
+        "There are many things students can do to live green at school. <b>Firstly</b>, we should pick up litter and put it into recycling bins. <b>Second</b>, we can cut down on plastic use by bringing reusable water bottles. <b>Finally</b>, we should turn off lights and fans when leaving the classroom to save energy."
+      </div>
+      <div class="bg-emerald-50 p-3 rounded-xl">
+        <div class="flex justify-between items-center text-emerald-800 font-black mb-1">
+          <span>🌟 Mẫu 2 (Mở rộng — Mức Khá):</span>
+          <button onclick="speakText('To protect the environment at school, students can take some simple actions. Firstly, we should plant more trees and flowers around the school yard to get more fresh air. In addition, we can cut down on single-use plastic bags and bottles. Finally, we should raise students awareness of saving electricity and water every day.', this)" class="px-2 py-0.5 bg-emerald-600 text-white rounded-lg text-xs">🔊 Đọc mẫu 2</button>
+        </div>
+        "To protect the environment at school, students can take some simple actions. <b>Firstly</b>, we should plant more trees and flowers around the school yard to get more fresh air. <b>In addition</b>, we can cut down on single-use plastic bags and bottles. <b>Finally</b>, we should raise students' awareness of saving electricity and water every day."
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 28: EXIT TICKET - 3 CÂU KIỂM TRA ĐỘC LẬP -->
+  <section class="slide" data-title="Slide 28: Exit Ticket (3 Câu Độc Lập)" data-stage="🔒 CHẶNG 4: EXIT TICKET">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-black text-emerald-950">🔒 EXIT TICKET: 3 CÂU KIỂM TRA ĐỘC LẬP (+10đ/câu)</h2>
+        <p class="text-base font-bold text-rose-700">Gập vở lại, không nhìn tài liệu — Điền đủ 3 câu rồi bấm "Chấm điểm Exit Ticket"!</p>
+      </div>
+      <button onclick="gradeAllExitTickets()" class="btn-pop px-6 py-3 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black rounded-2xl shadow-lg text-lg border-2 border-white">
+        ✅ CHẤM ĐIỂM EXIT TICKET
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 my-auto">
+      <!-- Câu 1 -->
+      <div class="game-card p-5 border-l-8 border-rose-500 flex flex-col gap-2.5">
+        <div class="text-2xl font-extrabold text-slate-900">
+          <span class="px-3 py-1 bg-rose-100 text-rose-900 rounded-xl font-black mr-2">(1) Sửa lỗi sai:</span>
+          My dad <span class="text-rose-600 underline">always busy</span> on Mondays.
+        </div>
+        <div class="flex items-center gap-3">
+          <input id="exit-q1" type="text" placeholder="Gõ chỗ sửa hoặc cả câu đúng..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-rose-300 font-black text-xl">
+          <span id="exit-fb1" class="font-black text-lg min-w-[260px]"></span>
+        </div>
+      </div>
+
+      <!-- Câu 2 -->
+      <div class="game-card p-5 border-l-8 border-sky-500 flex flex-col gap-2.5">
+        <div class="text-2xl font-extrabold text-slate-900">
+          <span class="px-3 py-1 bg-sky-100 text-sky-900 rounded-xl font-black mr-2">(2) Chia động từ:</span>
+          More clean-up events <span class="text-sky-600 font-black">________</span> (organise) next month.
+        </div>
+        <div class="flex items-center gap-3">
+          <input id="exit-q2" type="text" placeholder="Gõ dạng đúng của động từ organise..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-sky-300 font-black text-xl">
+          <span id="exit-fb2" class="font-black text-lg min-w-[260px]"></span>
+        </div>
+      </div>
+
+      <!-- Câu 3 -->
+      <div class="game-card p-5 border-l-8 border-emerald-500 flex flex-col gap-2.5">
+        <div class="text-2xl font-extrabold text-slate-900">
+          <span class="px-3 py-1 bg-emerald-100 text-emerald-900 rounded-xl font-black mr-2">(3) Word Form:</span>
+          We should use <span class="text-emerald-600 font-black">________</span> (reuse) water bottles.
+        </div>
+        <div class="flex items-center gap-3">
+          <input id="exit-q3" type="text" placeholder="Gõ từ loại đúng của reuse..." class="flex-1 px-4 py-2.5 rounded-xl border-2 border-emerald-300 font-black text-xl">
+          <span id="exit-fb3" class="font-black text-lg min-w-[260px]"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 29: TỔNG KẾT VINH DANH & GIAO BTVN -->
+  <section class="slide" data-title="Slide 29: Tổng Kết Vinh Danh & BTVN" data-stage="🏆 TỔNG KẾT & GIAO BTVN">
+    <div class="flex items-center justify-between">
+      <h2 class="text-3xl font-black text-emerald-950">🏆 BẢNG VÀNG TỔNG KẾT BUỔI 3 & NHIỆM VỤ BTVN</h2>
+      <button onclick="evaluateFinalReward()" class="btn-pop px-6 py-2.5 bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black rounded-2xl shadow-lg text-lg border-2 border-white">
+        🎉 MỞ KHÓA PHẦN THƯỞNG
+      </button>
+    </div>
+
+    <div class="grid grid-cols-12 gap-5 my-auto">
+      <!-- Cột trái: Vinh danh điểm số & Quà -->
+      <div class="col-span-5 game-card p-5 border-4 border-amber-400 bg-gradient-to-b from-amber-50 to-white flex flex-col justify-between text-center">
+        <div>
+          <div class="text-5xl mb-2">👑🌟🎊</div>
+          <div class="text-lg font-extrabold text-slate-600">TỔNG ĐIỂM CHUNG CUỘC CỦA LY:</div>
+          <div id="final-score-big" class="text-5xl font-black text-rose-600 my-2">0 / 400đ</div>
+        </div>
+        <div id="reward-status-box" class="p-4 rounded-2xl bg-amber-100 border-2 border-dashed border-amber-500 font-black text-amber-900 text-lg leading-snug">
+          Bấm "MỞ KHÓA PHẦN THƯỞNG" để kiểm tra mốc ≥ 300đ nhé!
+        </div>
+      </div>
+
+      <!-- Cột phải: BTVN Unit 2 + 8 từ vựng Unit 3 có loa -->
+      <div class="col-span-7 flex flex-col gap-3.5">
+        <div class="game-card p-4 border-l-8 border-emerald-500 text-base font-extrabold text-slate-900 space-y-1">
+          <div class="font-black text-emerald-800 text-lg">📝 PHẦN 1: BTVN UNIT 2 (Chọn 4/6 câu nếu đạt ≥ 300đ!):</div>
+          <div>1. Look at those dark clouds! It ______ (rain) heavily soon.</div>
+          <div>2. A: I forgot my pen. — B: Don’t worry, I ______ (lend) you mine.</div>
+          <div>3. I’m sure our Green Campaign ______ (be) a great success.</div>
+          <div>4. People use wind energy to produce electricity. ➔ Wind energy...</div>
+          <div>5. The students planted many trees in the yard yesterday. ➔ Many trees...</div>
+          <div>6. The Youth Union will organise a clean-up event next Sunday. ➔ A clean-up event...</div>
+        </div>
+
+        <div class="game-card p-4 border-l-8 border-indigo-500">
+          <div class="font-black text-indigo-800 text-lg mb-2">🎵 PHẦN 2: XEM TRƯỚC 8 TỪ UNIT 3 (Bấm loa nghe phát âm):</div>
+          <div class="grid grid-cols-4 gap-2 text-sm font-black">
+            <button onclick="speakText('perform', this)" class="btn-pop p-2 bg-indigo-50 hover:bg-indigo-100 rounded-xl text-left">🔊 perform<br><span class="text-xs font-bold text-slate-500">biểu diễn</span></button>
+            <button onclick="speakText('audience', this)" class="btn-pop p-2 bg-indigo-50 hover:bg-indigo-100 rounded-xl text-left">🔊 audience<br><span class="text-xs font-bold text-slate-500">khán giả</span></button>
+            <button onclick="speakText('talented', this)" class="btn-pop p-2 bg-indigo-50 hover:bg-indigo-100 rounded-xl text-left">🔊 talented<br><span class="text-xs font-bold text-slate-500">tài năng</span></button>
+            <button onclick="speakText('judge', this)" class="btn-pop p-2 bg-indigo-50 hover:bg-indigo-100 rounded-xl text-left">🔊 judge<br><span class="text-xs font-bold text-slate-500">giám khảo</span></button>
+            <button onclick="speakText('musical instrument', this)" class="btn-pop p-2 bg-purple-50 hover:bg-purple-100 rounded-xl text-left">🔊 instrument<br><span class="text-xs font-bold text-slate-500">nhạc cụ</span></button>
+            <button onclick="speakText('single', this)" class="btn-pop p-2 bg-purple-50 hover:bg-purple-100 rounded-xl text-left">🔊 single<br><span class="text-xs font-bold text-slate-500">đĩa đơn</span></button>
+            <button onclick="speakText('release', this)" class="btn-pop p-2 bg-purple-50 hover:bg-purple-100 rounded-xl text-left">🔊 release<br><span class="text-xs font-bold text-slate-500">phát hành</span></button>
+            <button onclick="speakText('upload', this)" class="btn-pop p-2 bg-purple-50 hover:bg-purple-100 rounded-xl text-left">🔊 upload<br><span class="text-xs font-bold text-slate-500">tải lên</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THANH ĐIỀU HƯỚNG DƯỚI CÙNG ================= -->
+  <footer class="z-20 mx-5 mb-3 px-5 py-1.5 bg-white/90 backdrop-blur-md rounded-2xl border-2 border-emerald-300 flex items-center justify-between text-sm font-extrabold text-emerald-950">
+    <div>👩‍🏫 Zoom Interactive Class • Tiếng Anh 10 (Unit 1 – Unit 2 – Thực chiến CK1)</div>
+    <div class="flex items-center gap-3">
+      <button onclick="prevSlide()" class="btn-pop px-5 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-950 font-black rounded-xl border-2 border-emerald-400 text-base">⬅️ Slide Trước</button>
+      <button onclick="nextSlide()" class="btn-pop px-5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow text-base">Slide Sau ➡️</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+  /* ================= 1. CO GIÃN TỰ ĐỘNG KHUNG 16:9 (1280x720) ================= */
+  function resizeStage() {
+    const wrapper = document.getElementById('stage-wrapper');
+    const scaleX = window.innerWidth / 1280;
+    const scaleY = window.innerHeight / 720;
+    const scale = Math.min(scaleX, scaleY) * 0.985;
+    wrapper.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener('resize', resizeStage);
+  window.addEventListener('load', () => {
+    resizeStage();
+    buildQuickMenu();
+    renderArrangeWorkspace(0);
+  });
+
+  /* ================= 2. PHÁT ÂM AUDIO CHUẨN (WEB SPEECH API) ================= */
+  let preferredVoice = null;
+  function loadVoices() {
+    const voices = window.speechSynthesis.getVoices();
+    preferredVoice =
+      voices.find(v => v.lang === 'en-GB' && v.name.includes('Google')) ||
+      voices.find(v => v.lang === 'en-US' && v.name.includes('Google')) ||
+      voices.find(v => v.lang.startsWith('en-GB')) ||
+      voices.find(v => v.lang.startsWith('en-'));
+  }
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function speakText(text, btnEl) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    if (preferredVoice) utter.voice = preferredVoice;
+    utter.lang = 'en-GB';
+    utter.rate = 0.88; // Tốc độ rõ ràng để học sinh nghe nhấn âm
+    utter.pitch = 1.02;
+
+    if (btnEl) {
+      btnEl.classList.add('speaking-active');
+      utter.onend = () => btnEl.classList.remove('speaking-active');
+      utter.onerror = () => btnEl.classList.remove('speaking-active');
+    }
+    window.speechSynthesis.speak(utter);
+  }
+
+  /* ================= 3. ÂM THANH PHẢN HỒI ĐÚNG / SAI / HẾT GIỜ ================= */
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(type) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'correct') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.linearRampToValueAtTime(125, now + 0.25);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } else if (type === 'alarm') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.setValueAtTime(660, now + 0.15);
+      osc.frequency.setValueAtTime(880, now + 0.3);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+  }
+
+  /* ================= 4. PHÁO HOA CHÚC MỪNG (CONFETTI) ================= */
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 1280;
+  canvas.height = 720;
+  let particles = [];
+
+  function launchConfetti(count = 65) {
+    const colors = ['#FF5252', '#FFD740', '#69F0AE', '#40C4FF', '#E040FB', '#FF6E40'];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: 640 + (Math.random() - 0.5) * 450,
+        y: 360 + (Math.random() - 0.5) * 160,
+        vx: (Math.random() - 0.5) * 15,
+        vy: (Math.random() - 1) * 13 - 3,
+        size: Math.random() * 9 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 90
+      });
+    }
+    if (particles.length <= count) animateConfetti();
+  }
+
+  function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, idx) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.35;
+      p.life--;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+      if (p.life <= 0) particles.splice(idx, 1);
+    });
+    if (particles.length > 0) requestAnimationFrame(animateConfetti);
+  }
+
+  /* ================= 5. QUẢN LÝ ĐIỂM SỐ & LIVE SCOREBOARD ================= */
+  let currentScore = 0;
+  let autoScoreEnabled = true;
+  let milestoneCelebrated = false;
+
+  function addScore(points, celebrate = false) {
+    currentScore = Math.max(0, Math.min(400, currentScore + points));
+    document.getElementById('score-value').textContent = currentScore;
+    document.getElementById('final-score-big').textContent = `${currentScore} / 400đ`;
+    const breakEl = document.getElementById('break-score-display');
+    if (breakEl) breakEl.textContent = `${currentScore} / 400đ`;
+
+    const pct = Math.min(100, (currentScore / 300) * 100);
+    document.getElementById('score-bar').style.width = `${pct}%`;
+
+    if (celebrate && points > 0) {
+      playTone('correct');
+      launchConfetti(50);
+    }
+    if (currentScore >= 300 && !milestoneCelebrated) {
+      milestoneCelebrated = true;
+      launchConfetti(160);
+    }
+  }
+
+  function toggleAutoScore() {
+    autoScoreEnabled = !autoScoreEnabled;
+    const btn = document.getElementById('auto-score-btn');
+    btn.textContent = autoScoreEnabled ? 'Auto: ON' : 'Auto: OFF';
+    btn.className = autoScoreEnabled
+      ? 'btn-pop px-2.5 py-1 bg-sky-600 text-white font-extrabold rounded-lg text-xs'
+      : 'btn-pop px-2.5 py-1 bg-slate-400 text-white font-extrabold rounded-lg text-xs';
+  }
+
+  let hwClaimed = false;
+  function claimHomeworkBonus() {
+    if (hwClaimed) return;
+    hwClaimed = true;
+    addScore(20, true);
+    const btn = document.getElementById('btn-hw-bonus');
+    btn.textContent = '✅ ĐÃ CỘNG +20đ KHỞI ĐỘNG!';
+    btn.className = 'px-6 py-3.5 bg-emerald-600 text-white font-black text-xl rounded-2xl shadow-lg border-2 border-white';
+  }
+
+  /* ================= 6. ĐIỀU HƯỚNG 29 SLIDES & MENU ================= */
+  const slides = document.querySelectorAll('.slide');
+  let currentSlideIdx = 0;
+
+  function showSlide(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    slides[currentSlideIdx].classList.remove('active');
+    currentSlideIdx = idx;
+    slides[currentSlideIdx].classList.add('active');
+    document.getElementById('slide-indicator').textContent = `${currentSlideIdx + 1} / ${slides.length}`;
+    document.getElementById('stage-badge').textContent = slides[currentSlideIdx].dataset.stage || '';
+    if (currentSlideIdx === slides.length - 1) {
+      document.getElementById('final-score-big').textContent = `${currentScore} / 400đ`;
+    }
+  }
+
+  function nextSlide() { showSlide(currentSlideIdx + 1); }
+  function prevSlide() { showSlide(currentSlideIdx - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  function buildQuickMenu() {
+    const list = document.getElementById('menu-list');
+    slides.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'text-left px-3.5 py-2 rounded-xl hover:bg-emerald-100 text-slate-800 transition border border-transparent hover:border-emerald-300';
+      btn.textContent = s.dataset.title || `Slide ${i + 1}`;
+      btn.onclick = () => { showSlide(i); toggleMenu(); };
+      list.appendChild(btn);
+    });
+  }
+
+  function toggleMenu() {
+    document.getElementById('quick-menu').classList.toggle('hidden');
+  }
+
+  /* ================= 7. ĐỒNG HỒ ĐẾM NGƯỢC ================= */
+  let timerInterval = null;
+  function startTimer(seconds) {
+    stopTimer();
+    let remaining = seconds;
+    const display = document.getElementById('timer-display');
+    display.classList.remove('timer-urgent');
+    updateTimerDisplay(remaining);
+
+    timerInterval = setInterval(() => {
+      remaining--;
+      updateTimerDisplay(remaining);
+      if (remaining <= 0) {
+        clearInterval(timerInterval);
+        display.classList.add('timer-urgent');
+        playTone('alarm');
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+  }
+
+  function stopTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    const display = document.getElementById('timer-display');
+    display.classList.remove('timer-urgent');
+    display.textContent = '00:00';
+  }
+
+  let breakInterval = null;
+  let breakSeconds = 300;
+  function startBreakTimer() {
+    if (breakInterval) clearInterval(breakInterval);
+    breakInterval = setInterval(() => {
+      breakSeconds--;
+      const m = String(Math.floor(breakSeconds / 60)).padStart(2, '0');
+      const s = String(breakSeconds % 60).padStart(2, '0');
+      document.getElementById('break-timer').textContent = `${m}:${s}`;
+      if (breakSeconds <= 0) {
+        clearInterval(breakInterval);
+        playTone('alarm');
+      }
+    }, 1000);
+  }
+  function resetBreakTimer() {
+    if (breakInterval) clearInterval(breakInterval);
+    breakSeconds = 300;
+    document.getElementById('break-timer').textContent = '05:00';
+  }
+
+  /* ================= 8. HÀM CHUẨN HÓA & KIỂM TRA ĐÁP ÁN THÔNG MINH ================= */
+  function normalizeAns(str) {
+    return str
+      .toLowerCase()
+      .trim()
+      .replace(/’/g, "'")
+      .replace(/\s+/g, ' ')
+      .replace(/[.!?]+$/, '');
+  }
+
+  // Lật thẻ phát âm Slide 2
+  function toggleCardHint(btn) {
+    btn.querySelector('.front-lbl').classList.toggle('hidden');
+    btn.querySelector('.back-lbl').classList.toggle('hidden');
+    playTone('correct');
+  }
+
+  // Trắc nghiệm MCQ (tự động tìm container có data-correct)
+  function checkMCQ(btn, choice) {
+    const group = btn.closest('[data-correct]');
+    const correct = group.dataset.correct;
+    const alreadySolved = group.dataset.solved === 'true';
+
+    if (choice === correct) {
+      btn.classList.remove('bg-slate-100', 'bg-white', 'bg-rose-500');
+      btn.classList.add('bg-emerald-500', 'text-white', 'shadow-md');
+      if (!alreadySolved) {
+        group.dataset.solved = 'true';
+        if (autoScoreEnabled) addScore(10, true);
+        else { playTone('correct'); launchConfetti(40); }
+      }
+    } else {
+      btn.classList.remove('bg-slate-100', 'bg-white');
+      btn.classList.add('bg-rose-500', 'text-white', 'shake-wrong');
+      setTimeout(() => btn.classList.remove('shake-wrong'), 350);
+      playTone('wrong');
+    }
+  }
+
+  // Kiểm tra ô gõ đáp án (Word Forms, Speed Drill, Đấu trường 60s)
+  function checkTextInput(btn, acceptedList, displayCorrect) {
+    const card = btn.closest('.game-card');
+    const input = card.querySelector('input');
+    const fb = card.querySelector('.input-feedback');
+    const val = normalizeAns(input.value);
+
+    fb.classList.remove('hidden');
+    if (!val) {
+      fb.textContent = '⚠️ Cô hãy nhập đáp án của Ly vào ô trước khi bấm Check nhé!';
+      fb.className = 'input-feedback font-black text-lg text-amber-700';
+      return;
+    }
+
+    const isMatch = acceptedList.some(ans => normalizeAns(ans) === val);
+    if (isMatch) {
+      input.classList.remove('border-rose-400');
+      input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+      fb.textContent = `🎉 CHÍNH XÁC TUYỆT ĐỐI! Đáp án: ${displayCorrect}`;
+      fb.className = 'input-feedback font-black text-lg text-emerald-700';
+      if (!card.dataset.scored) {
+        card.dataset.scored = 'true';
+        if (autoScoreEnabled) addScore(10, true);
+        else { playTone('correct'); launchConfetti(40); }
+      }
+    } else {
+      input.classList.add('border-rose-500', 'shake-wrong');
+      setTimeout(() => input.classList.remove('shake-wrong'), 350);
+      fb.textContent = '❌ Chưa chính xác rồi, kiểm tra lại dấu hiệu hoặc chính tả nhé!';
+      fb.className = 'input-feedback font-black text-lg text-rose-600';
+      playTone('wrong');
+    }
+  }
+
+  function revealInputAnswer(btn, displayCorrect) {
+    const card = btn.closest('.game-card');
+    const fb = card.querySelector('.input-feedback');
+    fb.classList.remove('hidden');
+    fb.textContent = `🔑 Đáp án chuẩn: ${displayCorrect}`;
+    fb.className = 'input-feedback font-black text-lg text-indigo-700';
+    playTone('correct');
+  }
+
+  // Game 1: Bác sĩ bắt bệnh (Phản hồi hài hước)
+  function checkDoctorCase(btn, acceptedList, displayCorrect) {
+    const card = btn.closest('.game-card');
+    const input = card.querySelector('input');
+    const fb = card.querySelector('.doc-feedback');
+    const val = normalizeAns(input.value);
+
+    fb.classList.remove('hidden');
+    if (!val) {
+      fb.textContent = '🩺 Bác sĩ Ly ơi, hãy kê đơn thuốc vào ô trống trước nhé!';
+      fb.className = 'doc-feedback font-black text-lg text-amber-700';
+      return;
+    }
+
+    const isMatch = acceptedList.some(ans => normalizeAns(ans) === val);
+    if (isMatch) {
+      input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+      fb.textContent = `🎉 CHỮA KHỎI BỆNH RỒI! (+10đ sửa đúng | +20đ nếu giải thích chuẩn) ➔ ${displayCorrect}`;
+      fb.className = 'doc-feedback font-black text-lg text-emerald-700';
+      if (!card.dataset.scored) {
+        card.dataset.scored = 'true';
+        if (autoScoreEnabled) addScore(10, true);
+        else { playTone('correct'); launchConfetti(50); }
+      }
+    } else {
+      input.classList.add('border-rose-500', 'shake-wrong');
+      setTimeout(() => input.classList.remove('shake-wrong'), 350);
+      fb.textContent = '🚨 CẤP CỨU! Sai liều thuốc rồi bác sĩ ơi! Thử soi lại nhé!';
+      fb.className = 'doc-feedback font-black text-lg text-rose-600';
+      playTone('wrong');
+    }
+  }
+
+  function revealDoctorAnswer(btn, displayCorrect) {
+    const card = btn.closest('.game-card');
+    const fb = card.querySelector('.doc-feedback');
+    fb.classList.remove('hidden');
+    fb.textContent = `📋 Bệnh án chuẩn: ${displayCorrect}`;
+    fb.className = 'doc-feedback font-black text-lg text-purple-800';
+    playTone('correct');
+  }
+
+  // Mở hộp quy tắc / bài mẫu
+  function toggleRuleBox(id) {
+    document.getElementById(id).classList.toggle('hidden');
+    playTone('correct');
+  }
+
+  // Gợi ý dấu hiệu Speed Drill
+  function toggleHintPill(btn) {
+    btn.querySelector('.h-off').classList.toggle('hidden');
+    btn.querySelector('.h-on').classList.toggle('hidden');
+  }
+
+  // Game 2: Che / Mở câu
+  function toggleSingleMask(btn) {
+    const card = btn.closest('.game-card');
+    card.querySelectorAll('.mask-part').forEach(el => {
+      el.classList.toggle('bg-slate-800');
+      el.classList.toggle('text-slate-800');
+    });
+  }
+
+  function toggleAllMasks(btn, hide) {
+    const slide = btn.closest('.slide');
+    slide.querySelectorAll('.mask-part').forEach(el => {
+      if (hide) el.classList.add('bg-slate-800', 'text-slate-800');
+      else el.classList.remove('bg-slate-800', 'text-slate-800');
+    });
+  }
+
+  // Đọc điền Tờ rơi (Điền trực tiếp vào cột trái)
+  function checkLeafletSync(btn, choice, filledLabel) {
+    const group = btn.closest('[data-correct]');
+    const correct = group.dataset.correct;
+    const bClass = group.dataset.bclass;
+    const alreadySolved = group.dataset.solved === 'true';
+
+    if (choice === correct) {
+      btn.classList.remove('bg-slate-100');
+      btn.classList.add('bg-emerald-500', 'text-white', 'shadow-md');
+      document.querySelectorAll(`.${bClass}`).forEach(el => {
+        el.textContent = filledLabel;
+        el.className = `${bClass} px-2.5 py-0.5 bg-emerald-500 text-white rounded-xl font-black`;
+      });
+      if (!alreadySolved) {
+        group.dataset.solved = 'true';
+        if (autoScoreEnabled) addScore(10, true);
+        else { playTone('correct'); launchConfetti(40); }
+      }
+    } else {
+      btn.classList.remove('bg-slate-100');
+      btn.classList.add('bg-rose-500', 'text-white', 'shake-wrong');
+      setTimeout(() => btn.classList.remove('shake-wrong'), 350);
+      playTone('wrong');
+    }
+  }
+
+  /* ================= 9. GAME 3: THỢ LẮP RÁP ĐOẠN VĂN (SLIDE 24) ================= */
+  const arrangeData = [
+    {
+      title: 'Bài 1: Hội thoại 3 lượt (Mike & Nam)',
+      items: [
+        { id: 'a', text: 'a. Nam: Great! Let\'s bring reusable bags and pick up litter together.' },
+        { id: 'b', text: 'b. Mike: What are you going to do this weekend, Nam?' },
+        { id: 'c', text: 'c. Nam: I\'m going to attend the Go Green Club\'s clean-up event.' }
+      ],
+      answer: ['b', 'c', 'a']
+    },
+    {
+      title: 'Bài 2: Lá thư 6 câu gửi Alice',
+      items: [
+        { id: 'i', text: 'i. Take care.' },
+        { id: 'ii', text: 'ii. Hi Alice, I\'m learning about a recycling program at school and it\'s really cool!' },
+        { id: 'iii', text: 'iii. My school also has a recycling program too.' },
+        { id: 'iv', text: 'iv. We\'ll collect recyclables in special bins and send them to a recycling center.' },
+        { id: 'v', text: 'v. We\'re learning how to reduce, reuse, and recycle materials like paper, plastic, and glass.' },
+        { id: 'vi', text: 'vi. Hope you will share your experience with me too!' }
+      ],
+      answer: ['ii', 'v', 'iii', 'iv', 'vi', 'i']
+    },
+    {
+      title: 'Bài 3: Đoạn văn 5 câu bảo vệ môi trường',
+      items: [
+        { id: 'i', text: 'i. Protecting the environment is a very important issue.' },
+        { id: 'ii', text: 'ii. By doing so, we can protect the environment and make the world a better place to live.' },
+        { id: 'iii', text: 'iii. Firstly, we must reduce our use of plastic because it pollutes our oceans.' },
+        { id: 'iv', text: 'iv. In addition, we should use public transport or bike instead of driving cars.' },
+        { id: 'v', text: 'v. Finally, we should plant more trees and flowers to make our planet healthier.' }
+      ],
+      answer: ['i', 'iii', 'iv', 'v', 'ii']
+    }
+  ];
+
+  let currentArrangeIdx = 0;
+  let userOrder = [];
+
+  function switchArrangeTab(idx) {
+    currentArrangeIdx = idx;
+    userOrder = [];
+    [0, 1, 2].forEach(i => {
+      const tab = document.getElementById(`arr-tab-${i}`);
+      tab.className = i === idx
+        ? 'btn-pop px-4 py-2 bg-purple-600 text-white font-black rounded-xl text-base'
+        : 'btn-pop px-4 py-2 bg-purple-100 text-purple-900 font-black rounded-xl text-base';
+    });
+    renderArrangeWorkspace(idx);
+  }
+
+  function renderArrangeWorkspace(idx) {
+    const data = arrangeData[idx];
+    const ws = document.getElementById('arrange-workspace');
+    ws.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span class="font-black text-purple-950 text-xl">${data.title}</span>
+        <div class="flex gap-2">
+          <button onclick="resetArrange()" class="btn-pop px-4 py-1.5 bg-slate-200 text-slate-800 font-black rounded-xl text-sm">🔄 Xếp lại</button>
+          <button onclick="showArrangeAnswer()" class="btn-pop px-4 py-1.5 bg-amber-500 text-white font-black rounded-xl text-sm">👁️ Đáp án chuẩn</button>
+          <button onclick="checkArrangeOrder()" class="btn-pop px-5 py-1.5 bg-emerald-600 text-white font-black rounded-xl text-sm shadow">✅ Kiểm tra</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        ${data.items.map(item => `
+          <button onclick="pickArrangeItem('${item.id}')"
+            class="text-left px-4 py-2.5 rounded-2xl border-2 font-extrabold text-lg transition ${userOrder.includes(item.id) ? 'bg-purple-100 border-purple-500 text-purple-950 opacity-65' : 'bg-slate-50 hover:bg-purple-50 border-slate-200 text-slate-900'}">
+            ${item.text}
+          </button>
+        `).join('')}
+      </div>
+      <div class="p-3 bg-purple-50 rounded-2xl border-2 border-dashed border-purple-400 flex items-center justify-between">
+        <div class="font-black text-purple-950 text-lg">
+          🧩 Thứ tự đã chọn: <span class="text-rose-600 text-xl">${userOrder.length ? userOrder.join(' ➔ ') : '(Bấm chọn các câu phía trên theo thứ tự)'}</span>
+        </div>
+        <span id="arrange-feedback" class="font-black text-lg"></span>
+      </div>
+    `;
+  }
+
+  function pickArrangeItem(id) {
+    if (userOrder.includes(id)) userOrder = userOrder.filter(x => x !== id);
+    else userOrder.push(id);
+    renderArrangeWorkspace(currentArrangeIdx);
+  }
+
+  function resetArrange() {
+    userOrder = [];
+    renderArrangeWorkspace(currentArrangeIdx);
+  }
+
+  function checkArrangeOrder() {
+    const correct = arrangeData[currentArrangeIdx].answer;
+    const fb = document.getElementById('arrange-feedback');
+    if (JSON.stringify(userOrder) === JSON.stringify(correct)) {
+      fb.textContent = '🎉 CHÍNH XÁC! (+20đ)';
+      fb.className = 'font-black text-lg text-emerald-600';
+      if (autoScoreEnabled) addScore(20, true);
+      else { playTone('correct'); launchConfetti(55); }
+    } else {
+      fb.textContent = '❌ Chưa khớp thứ tự, thử lại nhé!';
+      fb.className = 'font-black text-lg text-rose-600';
+      playTone('wrong');
+    }
+  }
+
+  function showArrangeAnswer() {
+    const correct = arrangeData[currentArrangeIdx].answer;
+    userOrder = [...correct];
+    renderArrangeWorkspace(currentArrangeIdx);
+    const fb = document.getElementById('arrange-feedback');
+    fb.textContent = `✅ Đáp án: ${correct.join(' – ')}`;
+    fb.className = 'font-black text-lg text-emerald-700';
+    playTone('correct');
+  }
+
+  /* ================= 10. CHẤM EXIT TICKET (SLIDE 28) & TỔNG KẾT (SLIDE 29) ================= */
+  let exitGraded = [false, false, false];
+  function gradeAllExitTickets() {
+    const q1 = normalizeAns(document.getElementById('exit-q1').value);
+    const q2 = normalizeAns(document.getElementById('exit-q2').value);
+    const q3 = normalizeAns(document.getElementById('exit-q3').value);
+
+    const fb1 = document.getElementById('exit-fb1');
+    const fb2 = document.getElementById('exit-fb2');
+    const fb3 = document.getElementById('exit-fb3');
+
+    let newlyCorrect = 0;
+
+    // Câu 1
+    const ok1 = ['is always busy', 'always is busy', 'my dad is always busy on mondays', 'my dad always is busy on mondays', 'is'].includes(q1);
+    if (ok1) {
+      fb1.textContent = '✅ ĐÚNG! (is always busy)';
+      fb1.className = 'font-black text-lg text-emerald-600';
+      if (!exitGraded[0]) { exitGraded[0] = true; newlyCorrect++; }
+    } else {
+      fb1.textContent = '❌ Đáp án: is always busy';
+      fb1.className = 'font-black text-lg text-rose-600';
+    }
+
+    // Câu 2
+    const ok2 = ['will be organised', 'will be organized', 'are going to be organised', 'are going to be organized'].includes(q2);
+    if (ok2) {
+      fb2.textContent = '✅ ĐÚNG! (will be organised)';
+      fb2.className = 'font-black text-lg text-emerald-600';
+      if (!exitGraded[1]) { exitGraded[1] = true; newlyCorrect++; }
+    } else {
+      fb2.textContent = '❌ Đáp án: will be organised';
+      fb2.className = 'font-black text-lg text-rose-600';
+    }
+
+    // Câu 3
+    const ok3 = ['reusable', 'reusable water bottles'].includes(q3);
+    if (ok3) {
+      fb3.textContent = '✅ ĐÚNG! (reusable)';
+      fb3.className = 'font-black text-lg text-emerald-600';
+      if (!exitGraded[2]) { exitGraded[2] = true; newlyCorrect++; }
+    } else {
+      fb3.textContent = '❌ Đáp án: reusable';
+      fb3.className = 'font-black text-lg text-rose-600';
+    }
+
+    if (newlyCorrect > 0 && autoScoreEnabled) {
+      addScore(newlyCorrect * 10, true);
+    } else if (ok1 && ok2 && ok3) {
+      playTone('correct');
+      launchConfetti(60);
+    } else {
+      playTone('wrong');
+    }
+  }
+
+  function evaluateFinalReward() {
+    const box = document.getElementById('reward-status-box');
+    document.getElementById('final-score-big').textContent = `${currentScore} / 400đ`;
+
+    if (currentScore >= 300) {
+      box.className = 'p-4 rounded-2xl bg-emerald-100 border-4 border-emerald-500 font-black text-emerald-950 text-lg leading-snug shadow-md';
+      box.innerHTML = '🎉 XUẤT SẮC CHẠM MỐC ≥ 300Đ! <br>🎁 MỞ KHÓA: GIẢM 30% BTVN (CHỌN 4/6 CÂU) + 1 THẺ GỌI TRỢ GIÚP CK1!';
+      playTone('correct');
+      launchConfetti(180);
+    } else {
+      box.className = 'p-4 rounded-2xl bg-sky-100 border-2 border-sky-400 font-extrabold text-sky-950 text-lg leading-snug';
+      box.innerHTML = `💪 CỐ LÊN LY ƠI! Thiếu ${300 - currentScore}đ nữa là chạm mốc thưởng! <br>📝 Hoàn thành trọn vẹn 6 câu BTVN Unit 2 để buổi sau phục thù nhé!`;
+      playTone('correct');
+    }
+  }
+</script>
+</body>
+</html>
