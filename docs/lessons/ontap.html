@@ -420,7 +420,17 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-
+<!-- THÔNG TIN HỌC VIÊN -->
+            <div class="mb-4 bg-indigo-50/60 p-3.5 rounded-2xl border border-indigo-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-800 mb-1">Họ và tên học viên <span class="text-rose-500">*</span></label>
+                    <input type="text" id="student-name-input" placeholder="Ví dụ: Nguyễn Văn A" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:outline-none text-sm font-medium bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-800 mb-1">Lớp <span class="text-rose-500">*</span></label>
+                    <input type="text" id="student-class-input" placeholder="VD: 10A1" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-indigo-500 focus:outline-none text-sm font-medium bg-white">
+                </div>
+            </div>
             <!-- Step 1: Select Skill / Mode -->
             <div class="mb-4">
                 <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-2">
@@ -591,7 +601,7 @@
                     <!-- Populated via JS -->
                 </div>
             </div>
-
+<div id="sheet-sync-status" class="mb-4 text-center text-xs font-semibold py-2 px-3 rounded-xl bg-slate-100 text-slate-600 hidden"></div>
             <!-- Action Buttons -->
             <div class="flex flex-col sm:flex-row gap-3">
                 <button id="btn-practice-weak" onclick="practiceWeakWords()" class="hidden flex-1 py-3 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-display font-bold text-sm transition-colors flex items-center justify-center gap-2">
@@ -3101,6 +3111,66 @@
                 window.speechSynthesis.getVoices();
             }
             refreshSetupModalUI();
+        };
+        // ================= GỬI KẾT QUẢ VỀ GOOGLE SHEET =================
+        const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyNDYMobxj_TwjUIFp3_yWlRaUMnyq-KQCnzfZmX9qVRxmNzDn46ukNw7zdZoV0bR-E/exec";
+
+        // Tự động điền lại tên/lớp nếu học viên đã nhập ở lần trước (lưu cục bộ)
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedName = localStorage.getItem('eq10_student_name');
+            const savedClass = localStorage.getItem('eq10_student_class');
+            if (savedName) document.getElementById('student-name-input').value = savedName;
+            if (savedClass) document.getElementById('student-class-input').value = savedClass;
+        });
+
+        // Bắt buộc nhập tên trước khi bắt đầu làm bài
+        const originalStartGame = startGameSession;
+        startGameSession = function(customPool = null) {
+            const sName = document.getElementById('student-name-input').value.trim();
+            const sClass = document.getElementById('student-class-input').value.trim();
+            if (!sName || !sClass) {
+                alert("Vui lòng nhập đầy đủ Họ tên và Lớp trước khi bắt đầu luyện tập nhé!");
+                return;
+            }
+            localStorage.setItem('eq10_student_name', sName);
+            localStorage.setItem('eq10_student_class', sClass);
+            originalStartGame(customPool);
+        };
+
+        // Tự động gửi điểm về Google Sheet khi hiện bảng Tổng kết
+        const originalShowSummary = showSessionSummary;
+        showSessionSummary = function() {
+            originalShowSummary(); // Gọi hàm hiển thị tổng kết gốc của bạn
+
+            const statusEl = document.getElementById('sheet-sync-status');
+            statusEl.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-rose-50', 'text-rose-700');
+            statusEl.classList.add('bg-indigo-50', 'text-indigo-700');
+            statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang gửi kết quả về bảng điểm của giáo viên...';
+
+            const payload = {
+                studentName: localStorage.getItem('eq10_student_name') || "Ẩn danh",
+                studentClass: localStorage.getItem('eq10_student_class') || "Chưa rõ",
+                modeAndUnit: document.getElementById('header-unit-label').textContent,
+                score: document.getElementById('sum-score').textContent,
+                accuracy: document.getElementById('sum-accuracy').textContent
+            };
+
+            fetch(GOOGLE_SHEET_WEBAPP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                statusEl.classList.remove('bg-indigo-50', 'text-indigo-700');
+                statusEl.classList.add('bg-emerald-50', 'text-emerald-700');
+                statusEl.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> Đã lưu kết quả thành công lên hệ thống của giáo viên!';
+            })
+            .catch(() => {
+                statusEl.classList.remove('bg-indigo-50', 'text-indigo-700');
+                statusEl.classList.add('bg-rose-50', 'text-rose-700');
+                statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> Lỗi mạng: Chưa thể gửi kết quả lên Google Sheet.';
+            });
         };
     </script>
 </body>
