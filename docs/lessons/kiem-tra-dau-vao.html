@@ -52,11 +52,11 @@
     header {
       background: var(--secondary);
       color: #fff;
-      padding: 14px 24px;
+      padding: 8px 20px;
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
 
     .header-inner {
@@ -76,25 +76,26 @@
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
+      width: 32px;
+      height: 32px;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      border-radius: 10px;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2rem;
+      font-size: 1rem;
       color: #fff;
     }
 
     .brand h1 {
-      font-size: 1.15rem;
+      font-size: 0.98rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+      line-height: 1.2;
     }
 
     .brand span {
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       color: #94a3b8;
       display: block;
     }
@@ -107,13 +108,13 @@
 
     .timer-box {
       background: rgba(255, 255, 255, 0.12);
-      padding: 8px 16px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.85rem;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       border: 1px solid rgba(255,255,255,0.15);
     }
 
@@ -428,8 +429,8 @@
       border-radius: 12px;
       padding: 24px;
       position: sticky;
-      top: 90px;
-      max-height: calc(100vh - 120px);
+      top: 64px;
+      max-height: calc(100vh - 88px);
       overflow-y: auto;
     }
 
@@ -476,7 +477,7 @@
     }
 
     .questions-panel {
-      max-height: calc(100vh - 120px);
+      max-height: calc(100vh - 88px);
       overflow-y: auto;
       padding-right: 8px;
     }
@@ -749,6 +750,63 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* PDF Export Clean Styling */
+    .pdf-mode {
+      width: 190mm !important;
+      max-width: 190mm !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+    }
+    .pdf-mode .result-hero {
+      padding: 18px 20px !important;
+      margin-bottom: 14px !important;
+      border-radius: 10px !important;
+    }
+    .pdf-mode .score-circle {
+      width: 96px !important;
+      height: 96px !important;
+      margin: 10px auto !important;
+      border-width: 4px !important;
+    }
+    .pdf-mode .score-circle .big-score {
+      font-size: 1.15rem !important;
+    }
+    .pdf-mode table.scale-table th,
+    .pdf-mode table.scale-table td {
+      padding: 7px 10px !important;
+      font-size: 0.8rem !important;
+    }
+    .pdf-mode .review-item {
+      padding: 10px 14px !important;
+      margin-bottom: 8px !important;
+      border-radius: 8px !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .pdf-mode .review-q {
+      font-size: 0.86rem !important;
+      margin-bottom: 4px !important;
+    }
+    .pdf-mode .review-ans-line,
+    .pdf-mode .review-explain {
+      font-size: 0.8rem !important;
+    }
+    .pdf-mode .review-explain {
+      padding: 6px 10px !important;
+      margin-top: 5px !important;
+    }
+
+    @media print {
+      header, .steps-bar, .share-bar, .nav-actions { display: none !important; }
+      body { background: #fff !important; }
+      main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      .card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      .review-item { break-inside: avoid; page-break-inside: avoid; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1233,16 +1291,33 @@
     }
 
     function downloadPDF() {
+      // Scroll to top first so html2canvas doesn't shift the PDF downward
+      window.scrollTo(0, 0);
       const element = document.getElementById('pdfExportArea');
       const studentName = (document.getElementById('studentName').value.trim() || "Hoc_vien").replace(/\s+/g, '_');
+
+      element.classList.add('pdf-mode');
+
       const opt = {
-        margin:       [10, 10, 10, 10],
+        margin:       [8, 8, 8, 8],
         filename:     `Ket_Qua_TOEIC_${studentName}.pdf`,
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        image:        { type: 'jpeg', quality: 0.95 },
+        html2canvas:  {
+          scale: 2,
+          useCORS: true,
+          scrollY: 0,
+          scrollX: 0,
+          windowWidth: 900
+        },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
       };
-      html2pdf().set(opt).from(element).save();
+
+      html2pdf().set(opt).from(element).save().then(() => {
+        element.classList.remove('pdf-mode');
+      }).catch(() => {
+        element.classList.remove('pdf-mode');
+      });
     }
 
     async function shareResult() {
