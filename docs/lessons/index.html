@@ -294,6 +294,90 @@
       .snap-logo { font-size: 1.8rem; }
       .manifesto-text { font-size: 0.88rem; }
     }
+    /* --- NÚT ADMIN & CHẤM ĐỎ --- */
+.btn-admin-top {
+  background: #ffffff; color: var(--brand-primary);
+  border: 1.5px solid rgba(230, 82, 69, 0.25);
+  position: relative; box-shadow: var(--shadow-sm);
+}
+.btn-admin-top:hover { background: var(--brand-peach-soft); transform: translateY(-1px); }
+.admin-dot {
+  position: absolute; top: -3px; right: -3px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: #e11d48; color: #fff;
+  font-size: 10px; font-weight: 900; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid #fff; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.4);
+}
+
+/* --- MODAL QUẢN TRỊ ADMIN --- */
+.admin-modal-box {
+  background: #ffffff; width: 95%; max-width: 980px; max-height: 88vh;
+  border-radius: 24px; padding: 24px; box-shadow: var(--shadow-hover);
+  border: 1px solid var(--card-border); display: flex; flex-direction: column;
+  position: relative; animation: fadeInUp 0.25s ease;
+}
+.admin-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1.5px solid var(--brand-peach-soft);
+}
+.admin-title { color: var(--brand-primary); font-weight: 900; font-size: 1.25rem; }
+.admin-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px; margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--brand-peach-soft); padding: 12px 14px; border-radius: 16px;
+  border: 1px solid rgba(230, 82, 69, 0.12); text-align: center;
+}
+.stat-num { font-size: 1.5rem; font-weight: 900; color: var(--brand-primary); line-height: 1.2; }
+.stat-label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+
+.admin-toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+}
+.admin-search {
+  flex: 1; min-width: 200px; padding: 9px 14px; border-radius: 12px;
+  border: 1.5px solid #f0e2dc; background: #fff; font-family: inherit;
+  font-size: 13px; font-weight: 600; outline: none;
+}
+.admin-search:focus { border-color: var(--brand-primary); }
+.admin-filter-btn {
+  padding: 8px 14px; border-radius: 12px; border: 1.5px solid var(--card-border);
+  background: #fff; color: var(--text-body); font-family: inherit;
+  font-size: 12.5px; font-weight: 800; cursor: pointer; transition: 0.2s;
+}
+.admin-filter-btn.active, .admin-filter-btn:hover {
+  background: var(--brand-gradient); color: #fff; border-color: transparent;
+}
+
+.admin-table-wrap {
+  overflow: auto; flex: 1; border-radius: 14px; border: 1px solid var(--card-border);
+}
+.admin-table {
+  width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;
+}
+.admin-table thead th {
+  position: sticky; top: 0; background: var(--brand-gradient); color: #fff;
+  padding: 10px 12px; font-weight: 800; white-space: nowrap;
+}
+.admin-table tbody td {
+  padding: 10px 12px; border-bottom: 1px solid #f5ebe6; vertical-align: middle; font-weight: 600;
+}
+.admin-table tbody tr:hover { background: var(--brand-peach-soft); }
+.badge-online {
+  display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  background: #dcfce7; color: #15803d;
+}
+.badge-offline {
+  display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  background: #f1f5f9; color: #64748b;
+}
+.btn-del-user {
+  padding: 5px 10px; border: none; border-radius: 8px; cursor: pointer;
+  background: #fee2e2; color: #dc2626; font-family: inherit; font-size: 12px; font-weight: 800;
+}
+.btn-del-user:hover { background: #dc2626; color: #fff; }
   </style>
 </head>
 
@@ -330,6 +414,10 @@
       <button class="btn-top btn-fullscreen" id="fullscreenBtn" onclick="toggleFullscreen()" title="Chế độ toàn màn hình">
         <span id="fullscreenIcon">⛶</span>
       </button>
+      <button class="btn-top btn-admin-top hidden" id="adminBtn" onclick="openAdminPanel()" title="Quản lý học viên">
+  <span>👑 Quản trị</span>
+  <span class="admin-dot hidden" id="adminBadgeCount">0</span>
+</button>
       <button class="btn-top btn-login-top" id="authBtn" onclick="openAuth()">Đăng nhập / Đăng ký</button>
       <button class="btn-top btn-logout-top hidden" id="logoutBtn" onclick="handleLogout()">👋 Đăng xuất</button>
     </div>
@@ -474,7 +562,56 @@
       </div>
     </div>
   </div>
+<!-- MODAL QUẢN TRỊ ADMIN (CHỈ HIỆN VỚI nguyenthihongphucb@gmail.com) -->
+<div class="modal-overlay" id="adminModal" style="display: none; z-index: 2500;">
+  <div class="admin-modal-box">
+    <div class="admin-header">
+      <div class="admin-title">👑 Bảng Quản Lý Học Viên SnapEnglish</div>
+      <span style="font-size: 26px; cursor: pointer; color: #94a3b8;" onclick="closeAdminPanel()">&times;</span>
+    </div>
 
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotalUsers">0</div>
+        <div class="stat-label">Tổng đã đăng ký</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statOnlineUsers">0</div>
+        <div class="stat-label">Đang đăng nhập</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statNewUsers">0</div>
+        <div class="stat-label">Mới trong 7 ngày</div>
+      </div>
+    </div>
+
+    <div class="admin-toolbar">
+      <input type="text" id="adminSearchInput" class="admin-search" placeholder="🔍 Tìm theo Email hoặc SĐT..." oninput="renderAdminTable()">
+      <button class="admin-filter-btn active" onclick="setAdminFilter('all', this)">Tất cả</button>
+      <button class="admin-filter-btn" onclick="setAdminFilter('online', this)">Đang online</button>
+      <button class="admin-filter-btn" onclick="setAdminFilter('new7', this)">Mới 7 ngày</button>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>SĐT (Bảo mật)</th>
+            <th>Trạng thái</th>
+            <th>Ngày tạo</th>
+            <th>Thời gian gắn bó</th>
+            <th>Đăng nhập gần nhất</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody">
+          <tr><td colspan="7" style="text-align:center; padding:20px;">Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
   <!-- CHÂN TRANG ĐỘC QUYỀN © 2026 SnapEnglish -->
   <footer class="footer-section">
     <div class="footer-content">
@@ -498,7 +635,7 @@
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
-    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+   import { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
     import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-messaging.js";
 
     const firebaseConfig = {
@@ -509,6 +646,121 @@
       messagingSenderId: "373152038413",
       appId: "1:373152038413:web:19284622571390f8585f44"
     };
+    const ADMIN_EMAIL = "nguyenthihongphucb@gmail.com";
+let adminUsersCache = [];
+let currentAdminFilter = "all";
+
+function formatAccountAge(isoString) {
+  if (!isoString) return "Chưa rõ";
+  const created = new Date(isoString);
+  const diffMs = Date.now() - created.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) return "Hôm nay";
+  if (diffDays < 30) return `${diffDays} ngày`;
+  const months = Math.floor(diffDays / 30);
+  const remainDays = diffDays % 30;
+  return remainDays > 0 ? `${months} tháng ${remainDays} ngày` : `${months} tháng`;
+}
+
+function formatDateTime(isoString) {
+  if (!isoString) return "—";
+  return new Date(isoString).toLocaleString("vi-VN");
+}
+
+window.openAdminPanel = async () => {
+  if (!auth.currentUser || auth.currentUser.email !== ADMIN_EMAIL) return;
+  document.getElementById("adminModal").style.display = "flex";
+  await loadAdminUsers();
+};
+
+window.closeAdminPanel = () => {
+  document.getElementById("adminModal").style.display = "none";
+};
+
+window.setAdminFilter = (filter, btnEl) => {
+  currentAdminFilter = filter;
+  document.querySelectorAll(".admin-filter-btn").forEach(b => b.classList.remove("active"));
+  btnEl.classList.add("active");
+  renderAdminTable();
+};
+
+async function loadAdminUsers() {
+  try {
+    const snap = await getDocs(collection(db, "users"));
+    adminUsersCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    // Cập nhật chấm đỏ trên navbar
+    const badge = document.getElementById("adminBadgeCount");
+    badge.innerText = adminUsersCache.length;
+    badge.classList.toggle("hidden", adminUsersCache.length === 0);
+
+    // Thống kê
+    const onlineCount = adminUsersCache.filter(u => u.isOnline).length;
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const newCount = adminUsersCache.filter(u => u.createdAt && new Date(u.createdAt).getTime() >= sevenDaysAgo).length;
+
+    document.getElementById("statTotalUsers").innerText = adminUsersCache.length;
+    document.getElementById("statOnlineUsers").innerText = onlineCount;
+    document.getElementById("statNewUsers").innerText = newCount;
+
+    renderAdminTable();
+  } catch (e) {
+    console.error("Lỗi tải danh sách học viên:", e);
+    hienThongBao("Không thể tải danh sách. Hãy kiểm tra Firestore Rules!", "error");
+  }
+}
+
+window.renderAdminTable = () => {
+  const tbody = document.getElementById("adminTableBody");
+  const keyword = (document.getElementById("adminSearchInput").value || "").toLowerCase().trim();
+  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  let filtered = adminUsersCache.filter(u => {
+    const matchText =
+      (u.email || "").toLowerCase().includes(keyword) ||
+      (u.securityAnswer || "").toLowerCase().includes(keyword);
+    if (!matchText) return false;
+    if (currentAdminFilter === "online") return !!u.isOnline;
+    if (currentAdminFilter === "new7") return u.createdAt && new Date(u.createdAt).getTime() >= sevenDaysAgo;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:18px; color:#8d7b77;">Không tìm thấy học viên nào.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(u => `
+    <tr>
+      <td>${u.email || u.id}</td>
+      <td>${u.securityAnswer || "—"}</td>
+      <td>${u.isOnline ? '<span class="badge-online">● Online</span>' : '<span class="badge-offline">Offline</span>'}</td>
+      <td>${formatDateTime(u.createdAt)}</td>
+      <td>${formatAccountAge(u.createdAt)}</td>
+      <td>${formatDateTime(u.lastLogin)}</td>
+      <td>
+        ${u.email === ADMIN_EMAIL ? '<span style="color:#8d7b77;font-size:12px;">Chủ web</span>' : `<button class="btn-del-user" onclick="deleteUserRecord('${u.id}', '${u.email || u.id}')">Xóa</button>`}
+      </td>
+    </tr>
+  `).join("");
+};
+
+window.deleteUserRecord = async (uid, email) => {
+  const ok = await SnapPopup.show({
+    type: "confirm",
+    icon: "🗑️",
+    title: "Xóa học viên?",
+    message: `Bạn có chắc muốn xóa hồ sơ của ${email} khỏi danh sách không?`
+  });
+  if (!ok) return;
+  try {
+    await deleteDoc(doc(db, "users", uid));
+    hienThongBao("Đã xóa học viên khỏi danh sách!", "success");
+    await loadAdminUsers();
+  } catch (e) {
+    hienThongBao("Lỗi xóa học viên: " + e.message, "error");
+  }
+};
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -642,36 +894,58 @@
       }
     };
 
-    onAuthStateChanged(auth, async (user) => {
-      const authBtn = document.getElementById('authBtn');
-      const logoutBtn = document.getElementById('logoutBtn');
-      const authModal = document.getElementById('authModal');
-      const welcomePopup = document.getElementById('welcomeCategoryPopup');
+   onAuthStateChanged(auth, async (user) => {
+  const adminBtn = document.getElementById('adminBtn');
+  const authBtn = document.getElementById('authBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const authModal = document.getElementById('authModal');
+  const welcomePopup = document.getElementById('welcomeCategoryPopup');
 
-      if (user) {
-        authBtn.classList.add('hidden');
-        logoutBtn.classList.remove('hidden');
-        authModal.style.display = 'none';
+  if (user) {
+    // 1. Cập nhật giao diện ngay lập tức
+    authBtn.classList.add('hidden');
+    logoutBtn.classList.remove('hidden');
+    authModal.style.display = 'none';
 
-        // Hiện popup chọn mục tiêu sau khi đăng nhập thành công
-        const hasVisibleSection = document.querySelector('.category-section:not(.category-hidden)');
-        if (!hasVisibleSection) {
-          welcomePopup.style.display = 'flex';
-        }
+    const hasVisibleSection = document.querySelector('.category-section:not(.category-hidden)');
+    if (!hasVisibleSection) {
+      welcomePopup.style.display = 'flex';
+    }
 
-        await requestNotificationPermission();
-      } else { 
-        authBtn.classList.remove('hidden'); 
-        logoutBtn.classList.add('hidden');
-        welcomePopup.style.display = 'none';
-        authModal.style.display = 'flex';
-        
-        // Ẩn toàn bộ danh mục bài học khi chưa đăng nhập
-        document.querySelectorAll('.category-section').forEach(sec => {
-          sec.classList.add('category-hidden');
-        });
-      }
+    // 2. Cập nhật trạng thái Online & lần đăng nhập gần nhất
+    try {
+      await setDoc(doc(db, "users", user.uid), {
+        email: user.email,
+        lastLogin: new Date().toISOString(),
+        isOnline: true
+      }, { merge: true });
+    } catch (e) {
+      console.error("Lỗi cập nhật trạng thái user:", e);
+    }
+
+    // 3. Kiểm tra nếu là email chủ website thì hiện nút Quản trị + chấm đỏ
+    if (user.email === ADMIN_EMAIL) {
+      adminBtn.classList.remove('hidden');
+      await loadAdminUsers();
+    } else {
+      adminBtn.classList.add('hidden');
+    }
+
+    // 4. Xin quyền thông báo
+    await requestNotificationPermission();
+  } else {
+    // Chưa đăng nhập: ẩn nội dung, ẩn nút Quản trị, bắt buộc hiện modal đăng nhập
+    adminBtn.classList.add('hidden');
+    authBtn.classList.remove('hidden');
+    logoutBtn.classList.add('hidden');
+    welcomePopup.style.display = 'none';
+    authModal.style.display = 'flex';
+
+    document.querySelectorAll('.category-section').forEach(sec => {
+      sec.classList.add('category-hidden');
     });
+  }
+});
 
     window.openAuth = () => document.getElementById('authModal').style.display = 'flex';
     window.closeAuth = () => {
@@ -696,7 +970,13 @@
       if(!email || !pass || !ans) return SnapPopup.show({ type: 'alert', icon: '📝', title: 'Thiếu thông tin', message: 'Hình như bạn quên điền đủ thông tin rồi. Hãy kiểm tra lại nhé!' });
       try {
         const res = await createUserWithEmailAndPassword(auth, email, pass);
-        await setDoc(doc(db, "users", res.user.uid), { securityAnswer: ans.toLowerCase().trim() });
+        await setDoc(doc(db, "users", res.user.uid), {
+  email: email,
+  securityAnswer: ans.toLowerCase().trim(),
+  createdAt: new Date().toISOString(),
+  lastLogin: new Date().toISOString(),
+  isOnline: true
+});
         hienThongBao("🎉 Đăng ký thành công! Bắt đầu hành trình thôi.", "success");
       } catch (e) { SnapPopup.show({ type: 'alert', icon: '🤔', title: 'Đã có lỗi xảy ra', message: 'Email này có thể đã được sử dụng hoặc định dạng chưa đúng.' }); }
     };
@@ -711,17 +991,25 @@
       } catch (e) { SnapPopup.show({ type: 'alert', icon: '🥲', title: 'Chưa đúng mất rồi', message: 'Thông tin đăng nhập chưa chính xác. Đừng nản, kiểm tra lại nhé!' }); }
     };
 
-    window.handleLogout = async () => {
-      const isConfirm = await SnapPopup.show({ type: 'confirm', icon: '🌙', title: 'Nghỉ ngơi nhé?', message: 'Bạn đã học tập rất chăm chỉ rồi. Bạn có chắc chắn muốn đăng xuất không?' });
-      if (isConfirm) { 
-        try { 
-          await signOut(auth); 
-          hienThongBao("Đã đăng xuất an toàn! Hẹn gặp lại bạn sớm.", "success"); 
-        } catch (e) { 
-          hienThongBao("Lỗi đăng xuất: " + e.message, "error"); 
-        } 
+   window.handleLogout = async () => {
+  const isConfirm = await SnapPopup.show({
+    type: 'confirm',
+    icon: '🌙',
+    title: 'Nghỉ ngơi nhé?',
+    message: 'Bạn đã học tập rất chăm chỉ rồi. Bạn có chắc chắn muốn đăng xuất không?'
+  });
+  if (isConfirm) {
+    try {
+      if (auth.currentUser) {
+        await setDoc(doc(db, "users", auth.currentUser.uid), { isOnline: false }, { merge: true });
       }
-    };
+      await signOut(auth);
+      hienThongBao("Đã đăng xuất an toàn! Hẹn gặp lại bạn sớm.", "success");
+    } catch (e) {
+      hienThongBao("Lỗi đăng xuất: " + e.message, "error");
+    }
+  }
+};
 
     window.handleRecovery = async () => {
       document.getElementById('authModal').style.display = 'none';
