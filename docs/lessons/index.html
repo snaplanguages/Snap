@@ -260,7 +260,6 @@
       cursor: pointer; margin-top: 10px; transition: 0.25s; box-shadow: 0 4px 12px rgba(230, 82, 69, 0.25);
     }
     .btn-submit:hover { opacity: 0.95; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(230, 82, 69, 0.35); }
-    .close-modal { position: absolute; top: 14px; right: 18px; font-size: 22px; cursor: pointer; color: #94a3b8; }
     .hidden { display: none !important; }
 
     /* TOAST NOTIFICATION */
@@ -390,7 +389,7 @@
         <a href="pronunciation.html" class="card-link"><div class="card"><div class="card-icon">👄</div><h3>Pronunciation</h3></div></a>
         <a href="grammar.html" class="card-link"><div class="card"><div class="card-icon">🧩</div><h3>Grammar</h3></div></a>
         <a href="spaced-repetition.html" class="card-link"><div class="card"><div class="card-icon">🔡</div><h3>Dictionary</h3></div></a>
-         <a href="phrasal-verb.html" class="card-link"><div class="card"><div class="card-icon">🧠</div><h3>Phrasal Verb</h3></div></a>
+        <a href="phrasal-verb.html" class="card-link"><div class="card"><div class="card-icon">🧠</div><h3>Phrasal Verb</h3></div></a>
         <a href="idioms-and-collocations.html" class="card-link"><div class="card"><div class="card-icon">💬</div><h3>Idioms & Collocations</h3></div></a>
       </div>
     </div>
@@ -410,8 +409,8 @@
     </div>
   </div>
 
-  <!-- POPUP CHỌN MỤC TIÊU BAN ĐẦU -->
-  <div class="modal-overlay" id="welcomeCategoryPopup" style="display: flex; z-index: 1005;">
+  <!-- POPUP CHỌN MỤC TIÊU BAN ĐẦU (Mặc định ẩn, chỉ hiện sau khi đăng nhập) -->
+  <div class="modal-overlay" id="welcomeCategoryPopup" style="display: none; z-index: 1005;">
     <div class="auth-box snap-popup-box">
       <div class="snap-popup-icon">🎯</div>
       <h3 class="snap-popup-title">Bạn muốn chinh phục điều gì hôm nay?</h3>
@@ -428,17 +427,18 @@
     </div>
   </div>
 
-  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ -->
-  <div class="modal-overlay" id="authModal">
+  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ (Bắt buộc) -->
+  <div class="modal-overlay" id="authModal" style="display: flex; z-index: 2000;">
     <div class="auth-box">
-      <span class="close-modal" onclick="closeAuth()">&times;</span>
+      <div class="snap-popup-icon" style="font-size: 32px; margin-bottom: 4px;">⚡</div>
+      <p style="font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 14px;">Đăng nhập hoặc đăng ký để bắt đầu học cùng SnapEnglish</p>
       <div class="auth-tabs">
         <div class="tab active" id="loginTab" onclick="toggleAuth('login')">Đăng nhập</div>
         <div class="tab" id="signupTab" onclick="toggleAuth('signup')">Đăng ký</div>
       </div>
       <div id="loginForm">
         <input type="email" id="loginEmail" placeholder="Email...">
-        <input type="password" id="loginPass" placeholder="Tạo mật mã...">
+        <input type="password" id="loginPass" placeholder="Nhập mật mã...">
         <button class="btn-submit" onclick="handleLogin()">Vào học ngay</button>
         <p style="margin-top:12px; font-size:13px; font-weight:700; color:var(--brand-primary); cursor:pointer;" onclick="showRecovery()">Quên mật mã?</p>
       </div>
@@ -458,7 +458,6 @@
         <input type="text" id="recoveryAnswer" placeholder="Câu trả lời của bạn...">
         <button class="btn-submit" style="background:var(--brand-peach)" onclick="handleRecoveryByPhone()">Xác nhận</button>
       </div>
-      <p style="margin-top: 20px; font-size: 13px; font-weight: 700; color: #94a3b8; cursor: pointer; text-decoration: underline;" onclick="closeAuth()">Bỏ qua</p>
     </div>
   </div>
 
@@ -490,16 +489,18 @@
 
   <script type="module">
     if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/firebase-messaging-sw.js')
-      .then(reg => console.log('Đăng ký Service Worker thành công với scope:', reg.scope))
-      .catch(err => console.error('Đăng ký Service Worker thất bại:', err));
-  });
-}
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/firebase-messaging-sw.js')
+          .then(reg => console.log('Đăng ký Service Worker thành công với scope:', reg.scope))
+          .catch(err => console.error('Đăng ký Service Worker thất bại:', err));
+      });
+    }
+
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-auth.js";
     import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
-import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-messaging.js";
+    import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-messaging.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyBlTU4B563sSsTVbLai_je29l6eC8T-cm0",
       authDomain: "snapenglish-cb6e2.firebaseapp.com",
@@ -512,28 +513,25 @@ import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.11
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-const messaging = getMessaging();
+    const messaging = getMessaging();
 
-window.requestNotificationPermission = async function() {
-    // Kiểm tra xem trình duyệt có hỗ trợ Notification không
-    if (!("Notification" in window)) {
+    window.requestNotificationPermission = async function() {
+      if (!("Notification" in window)) {
         console.log("Trình duyệt không hỗ trợ Notification API.");
         return;
-    }
-    
-    try {
+      }
+      try {
         if (Notification.permission !== "granted" && Notification.permission !== "denied") {
-            const permission = await Notification.requestPermission();
-            if (permission === "granted") {
-                if (typeof showToast === 'function') {
-                    showToast("Đã bật thông báo nhắc nhở học tập! 🔔", "success");
-                }
-            }
+          const permission = await Notification.requestPermission();
+          if (permission === "granted") {
+            hienThongBao("Đã bật thông báo nhắc nhở học tập! 🔔", "success");
+          }
         }
-    } catch (error) {
+      } catch (error) {
         console.error("Lỗi xin quyền thông báo:", error);
-    }
-};
+      }
+    };
+
     // --- BẬT / TẮT TOÀN MÀN HÌNH ---
     window.toggleFullscreen = function() {
       if (!document.fullscreenElement) {
@@ -549,11 +547,7 @@ window.requestNotificationPermission = async function() {
 
     document.addEventListener('fullscreenchange', () => {
       const icon = document.getElementById('fullscreenIcon');
-      if (document.fullscreenElement) {
-        icon.innerText = '🗗';
-      } else {
-        icon.innerText = '⛶';
-      }
+      icon.innerText = document.fullscreenElement ? '🗗' : '⛶';
     });
 
     window.hienThongBao = function(message, type = 'success') {
@@ -561,10 +555,14 @@ window.requestNotificationPermission = async function() {
       toast.innerText = message;
       toast.className = `toast-notification show toast-${type}`;
       setTimeout(() => { toast.classList.remove('show'); }, 3500);
-    }
+    };
 
     // --- LOGIC MENU DROPDOWN ---
     window.toggleFilterMenu = function() {
+      if (!auth.currentUser) {
+        openAuth();
+        return;
+      }
       const menu = document.getElementById('filterDropdownMenu');
       const btn = document.getElementById('filterDropdownBtn');
       menu.classList.toggle('show');
@@ -585,17 +583,24 @@ window.requestNotificationPermission = async function() {
       
       const sections = document.querySelectorAll('.category-section');
       sections.forEach(sec => {
-        if (categoryId === 'all') {
+        if (categoryId === 'all' || sec.id === categoryId) {
           sec.classList.remove('category-hidden');
         } else {
-          if (sec.id === categoryId) {
-            sec.classList.remove('category-hidden');
-          } else {
-            sec.classList.add('category-hidden');
-          }
+          sec.classList.add('category-hidden');
         }
       });
     };
+
+    // --- CHẶN CLICK VÀO BÀI HỌC NẾU CHƯA ĐĂNG NHẬP ---
+    document.querySelectorAll('a.card-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        if (!auth.currentUser) {
+          e.preventDefault();
+          openAuth();
+          hienThongBao("Vui lòng đăng nhập để vào học nhé!", "warning");
+        }
+      });
+    });
 
     // --- LOGIC TỪ POPUP BAN ĐẦU ---
     const categoryNames = {
@@ -637,24 +642,44 @@ window.requestNotificationPermission = async function() {
       }
     };
 
-   onAuthStateChanged(auth, async (user) => {
-    const authBtn = document.getElementById('authBtn');
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (user) {
+    onAuthStateChanged(auth, async (user) => {
+      const authBtn = document.getElementById('authBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const authModal = document.getElementById('authModal');
+      const welcomePopup = document.getElementById('welcomeCategoryPopup');
+
+      if (user) {
         authBtn.classList.add('hidden');
         logoutBtn.classList.remove('hidden');
-        
-        // Kích hoạt chu trình xin quyền thông minh bằng Popup UI
-        await requestNotificationPermission();
-    } else { 
-        authBtn.classList.remove('hidden'); 
-        logoutBtn.classList.add('hidden'); 
-    }
-});
+        authModal.style.display = 'none';
 
+        // Hiện popup chọn mục tiêu sau khi đăng nhập thành công
+        const hasVisibleSection = document.querySelector('.category-section:not(.category-hidden)');
+        if (!hasVisibleSection) {
+          welcomePopup.style.display = 'flex';
+        }
+
+        await requestNotificationPermission();
+      } else { 
+        authBtn.classList.remove('hidden'); 
+        logoutBtn.classList.add('hidden');
+        welcomePopup.style.display = 'none';
+        authModal.style.display = 'flex';
+        
+        // Ẩn toàn bộ danh mục bài học khi chưa đăng nhập
+        document.querySelectorAll('.category-section').forEach(sec => {
+          sec.classList.add('category-hidden');
+        });
+      }
+    });
 
     window.openAuth = () => document.getElementById('authModal').style.display = 'flex';
-    window.closeAuth = () => document.getElementById('authModal').style.display = 'none';
+    window.closeAuth = () => {
+      // Chỉ cho phép đóng modal khi đã đăng nhập
+      if (auth.currentUser) {
+        document.getElementById('authModal').style.display = 'none';
+      }
+    };
     window.toggleAuth = (type) => {
       document.getElementById('loginForm').classList.toggle('hidden', type === 'signup');
       document.getElementById('signupForm').classList.toggle('hidden', type === 'login');
@@ -673,7 +698,6 @@ window.requestNotificationPermission = async function() {
         const res = await createUserWithEmailAndPassword(auth, email, pass);
         await setDoc(doc(db, "users", res.user.uid), { securityAnswer: ans.toLowerCase().trim() });
         hienThongBao("🎉 Đăng ký thành công! Bắt đầu hành trình thôi.", "success");
-        setTimeout(() => { closeAuth(); }, 1500);
       } catch (e) { SnapPopup.show({ type: 'alert', icon: '🤔', title: 'Đã có lỗi xảy ra', message: 'Email này có thể đã được sử dụng hoặc định dạng chưa đúng.' }); }
     };
 
@@ -684,22 +708,36 @@ window.requestNotificationPermission = async function() {
       try {
         await signInWithEmailAndPassword(auth, email, pass);
         hienThongBao("⚡ Đăng nhập thành công! Chào mừng quay lại.", "success");
-        setTimeout(() => { closeAuth(); }, 1000);
       } catch (e) { SnapPopup.show({ type: 'alert', icon: '🥲', title: 'Chưa đúng mất rồi', message: 'Thông tin đăng nhập chưa chính xác. Đừng nản, kiểm tra lại nhé!' }); }
     };
 
     window.handleLogout = async () => {
       const isConfirm = await SnapPopup.show({ type: 'confirm', icon: '🌙', title: 'Nghỉ ngơi nhé?', message: 'Bạn đã học tập rất chăm chỉ rồi. Bạn có chắc chắn muốn đăng xuất không?' });
-      if (isConfirm) { try { await signOut(auth); hienThongBao("Đã đăng xuất an toàn! Hẹn gặp lại bạn sớm.", "success"); } catch (e) { hienThongBao("Lỗi đăng xuất: " + e.message, "error"); } }
+      if (isConfirm) { 
+        try { 
+          await signOut(auth); 
+          hienThongBao("Đã đăng xuất an toàn! Hẹn gặp lại bạn sớm.", "success"); 
+        } catch (e) { 
+          hienThongBao("Lỗi đăng xuất: " + e.message, "error"); 
+        } 
+      }
     };
 
     window.handleRecovery = async () => {
-      closeAuth(); 
+      document.getElementById('authModal').style.display = 'none';
       const email = await SnapPopup.show({ type: 'prompt', icon: '🌱', title: 'Tìm lại mật mã', message: 'Hãy nhập Email của bạn, hệ thống sẽ gửi liên kết cài đặt lại mật khẩu.', placeholder: 'Nhập Email của bạn...' });
-      if(!email) return; 
+      if(!email) {
+        if (!auth.currentUser) openAuth();
+        return; 
+      }
       hienThongBao("Đang gửi yêu cầu thiết lập lại vào Email...", "warning");
-      sendPasswordResetEmail(auth, email).then(() => { SnapPopup.show({ type: 'alert', icon: '📬', title: 'Đã gửi thành công', message: 'Hãy kiểm tra hộp thư (bao gồm cả Spam) để nhận liên kết tạo lại mật khẩu!' }); })
-      .catch((e) => { SnapPopup.show({ type: 'alert', icon: '🔍', title: 'Không tìm thấy Email', message: 'Email này không tồn tại trên hệ thống.' }); });
+      try {
+        await sendPasswordResetEmail(auth, email);
+        await SnapPopup.show({ type: 'alert', icon: '📬', title: 'Đã gửi thành công', message: 'Hãy kiểm tra hộp thư (bao gồm cả Spam) để nhận liên kết tạo lại mật khẩu!' });
+      } catch (e) {
+        await SnapPopup.show({ type: 'alert', icon: '🔍', title: 'Không tìm thấy Email', message: 'Email này không tồn tại trên hệ thống.' });
+      }
+      if (!auth.currentUser) openAuth();
     };
   </script>
 </body>
