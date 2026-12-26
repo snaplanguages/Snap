@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VSTEP Diagnostic Test — Kiểm Tra Đầu Vào (50 Câu / 50 Điểm)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --navy: #0f172a;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 24px 60px -12px rgba(15, 23, 42, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top left, #dbeafe 0%, #f8fafc 45%, #eef2ff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: grid; place-items: center; font-size: 1.05rem;
+      box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.55);
+    }
+    .brand h1 { font-size: 1rem; font-weight: 700; }
+    .brand span { font-size: 0.76rem; color: #94a3b8; }
+
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .progress-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 7px 14px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; color: #e2e8f0;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .timer-pill {
+      background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #fff; padding: 7px 15px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700;
+      display: flex; align-items: center; gap: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warning { background: var(--danger); border-color: #fca5a5; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+    .steps-shell { max-width: 1320px; width: 100%; margin: 18px auto 0; padding: 0 24px; }
+    .steps-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 8px;
+      display: flex; gap: 6px; overflow-x: auto; box-shadow: var(--shadow-sm);
+    }
+    .step-btn {
+      flex: 1; min-width: 185px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 14px; border-radius: 9px; border: none;
+      background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.18s ease;
+    }
+    .step-btn:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary); }
+    .step-btn.active { background: var(--primary); color: #fff; box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45); }
+    .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .step-meta { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); }
+    .step-btn.active .step-meta { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    main { flex: 1; max-width: 1320px; width: 100%; margin: 18px auto 48px; padding: 0 24px; }
+    .section-view { display: none; animation: fadeUp 0.25s ease; }
+    .section-view.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 32px;
+    }
+
+    .intro-wrap { max-width: 820px; margin: 20px auto; text-align: center; }
+    .badge-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px;
+      border-radius: 999px; background: var(--primary-soft); color: var(--primary);
+      font-size: 0.82rem; font-weight: 700; margin-bottom: 14px;
+    }
+    .intro-wrap h2 { font-size: 2rem; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+    .intro-wrap p.lead { color: var(--muted); line-height: 1.65; max-width: 640px; margin: 0 auto 26px; }
+
+    .intro-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-box {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px 18px; text-align: left;
+    }
+    .stat-box .num { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 3px; }
+    .stat-box .label { font-size: 0.83rem; color: var(--muted); }
+
+    .form-grid {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px;
+      max-width: 620px; margin: 0 auto 24px; text-align: left;
+    }
+    .field label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .field input {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); font-family: inherit; font-size: 0.95rem; outline: none;
+    }
+    .field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12); }
+
+    .part-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 16px; padding-bottom: 18px; margin-bottom: 22px;
+      border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .part-head h2 { font-size: 1.32rem; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 10px; }
+    .part-head p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .part-counter {
+      background: var(--primary-soft); color: var(--primary);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+    }
+
+    .section-divider {
+      margin: 24px 0 14px; padding: 10px 14px;
+      background: #f1f5f9; border-left: 4px solid var(--primary);
+      border-radius: 8px; font-size: 0.92rem; font-weight: 800; color: var(--navy);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* Audio Card for Listening */
+    .audio-card {
+      background: #f8fafc; border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md); padding: 16px 18px; margin-bottom: 16px;
+    }
+    .audio-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .audio-title { font-weight: 800; color: var(--navy); font-size: 0.96rem; display: flex; align-items: center; gap: 8px; }
+    .audio-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .audio-status { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-top: 8px; }
+    audio { width: 100%; height: 38px; margin-top: 4px; }
+
+    .q-card {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 18px 20px; margin-bottom: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .q-card.answered { background: #fff; border-color: #93c5fd; box-shadow: inset 4px 0 0 var(--primary); }
+    .q-title { font-size: 0.96rem; font-weight: 600; color: var(--navy); line-height: 1.55; margin-bottom: 12px; }
+    .q-tag {
+      display: inline-flex; align-items: center; background: var(--navy); color: #fff;
+      font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; margin-right: 8px;
+    }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .opt {
+      display: flex; align-items: center; gap: 10px; background: #fff;
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px;
+      cursor: pointer; font-size: 0.91rem; transition: all 0.15s ease;
+    }
+    .opt:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .opt.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-hover); font-weight: 600; }
+    .opt input { accent-color: var(--primary); width: 16px; height: 16px; }
+
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 24px; align-items: start; }
+    .passage-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: var(--radius-md);
+      padding: 22px; position: sticky; top: 84px; max-height: calc(100vh - 110px); overflow-y: auto;
+    }
+    .passage-label {
+      font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; gap: 7px;
+    }
+    .passage-text p { font-size: 0.95rem; line-height: 1.8; color: #334155; margin-bottom: 12px; }
+    .passage-divider { border: none; border-top: 2px dashed #cbd5e1; margin: 20px 0; }
+    .q-scroll { max-height: calc(100vh - 110px); overflow-y: auto; padding-right: 4px; }
+
+    .actions-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; border: none; font-family: inherit;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px -4px rgba(37,99,235,0.45); }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-secondary { background: #e2e8f0; color: var(--navy); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: var(--success); color: #fff; box-shadow: 0 6px 16px -4px rgba(5,150,105,0.4); }
+    .btn-success:hover { background: #047857; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* Result Screen */
+    .result-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff; border-radius: var(--radius-lg); padding: 30px; text-align: center; margin-bottom: 22px;
+    }
+    .score-ring {
+      width: 142px; height: 142px; border-radius: 50%; border: 6px solid #fbbf24;
+      background: rgba(255, 255, 255, 0.1); margin: 16px auto;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .score-ring strong { font-size: 1.65rem; font-weight: 800; }
+    .score-ring span { font-size: 0.78rem; color: #dbeafe; }
+
+    .breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+    .breakdown-card {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 16px; text-align: center;
+    }
+    .breakdown-card strong { display: block; font-size: 1.25rem; color: var(--primary); }
+    .breakdown-card span { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+
+    .table-wrap { overflow-x: auto; margin-bottom: 20px; }
+    table.scale-table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    table.scale-table th, table.scale-table td { border: 1px solid var(--border); padding: 11px 13px; text-align: left; }
+    table.scale-table th { background: #f1f5f9; color: var(--navy); font-weight: 700; }
+    table.scale-table tr.active-row { background: #fef3c7; outline: 2px solid #d97706; }
+
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 14px; }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-chip {
+      padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: #fff; font-family: inherit; font-size: 0.83rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .filter-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .review-card { border-radius: var(--radius-md); padding: 15px 18px; margin-bottom: 11px; border: 1.5px solid var(--border); }
+    .review-card.correct { background: var(--success-soft); border-color: var(--success-border); }
+    .review-card.wrong { background: var(--danger-soft); border-color: var(--danger-border); }
+    .review-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px; color: #fff; margin-bottom: 7px;
+    }
+    .review-card.correct .review-badge { background: var(--success); }
+    .review-card.wrong .review-badge { background: var(--danger); }
+    .review-q { font-weight: 700; color: var(--navy); margin-bottom: 5px; font-size: 0.94rem; }
+    .review-ans { font-size: 0.88rem; }
+
+    /* Modal Popup UI */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 999; opacity: 0; transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.show { display: flex; opacity: 1; }
+    .modal-box {
+      width: 100%; max-width: 480px; background: #fff; border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); overflow: hidden; transform: translateY(12px) scale(0.98); transition: transform 0.2s ease;
+    }
+    .modal-box.wide { max-width: 880px; }
+    .modal-backdrop.show .modal-box { transform: translateY(0) scale(1); }
+    .modal-header { padding: 17px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .modal-title { display: flex; align-items: center; gap: 10px; font-size: 1.04rem; font-weight: 800; color: var(--navy); }
+    .modal-close { width: 34px; height: 34px; border-radius: 9px; border: none; background: #f1f5f9; color: var(--muted); cursor: pointer; }
+    .modal-body { padding: 22px; color: #334155; font-size: 0.94rem; line-height: 1.65; }
+    .modal-footer { padding: 14px 22px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+    .toast-stack { position: fixed; right: 22px; bottom: 22px; z-index: 1200; display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      background: var(--navy); color: #fff; padding: 12px 17px; border-radius: 12px;
+      box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px; font-size: 0.87rem; font-weight: 600;
+    }
+    .toast.success { border-left: 4px solid #10b981; }
+    .toast.warn { border-left: 4px solid #f59e0b; }
+    .toast.error { border-left: 4px solid #ef4444; }
+
+    /* Off-screen PDF Stage */
+    #pdfStage {
+      position: fixed; left: -10000px; top: 0; width: 794px;
+      background: #ffffff; color: #0f172a; padding: 26px 32px; z-index: -1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .pdf-banner {
+      background: #0f172a; color: #fff; border-radius: 14px; padding: 20px 24px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px;
+    }
+    .pdf-score-box { text-align: right; background: rgba(255,255,255,0.12); padding: 10px 16px; border-radius: 10px; }
+    .pdf-score-box strong { display: block; font-size: 1.35rem; color: #fbbf24; }
+    .pdf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .pdf-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center; font-size: 0.85rem; }
+    .pdf-section { font-size: 0.96rem; font-weight: 800; margin: 14px 0 8px; padding-bottom: 5px; border-bottom: 2px solid #e2e8f0; }
+    .pdf-item { border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 13px; margin-bottom: 8px; page-break-inside: avoid; break-inside: avoid; }
+    .pdf-item.ok { background: #f0fdf4; border-color: #86efac; }
+    .pdf-item.no { background: #fef2f2; border-color: #fca5a5; }
+
+    @media (max-width: 980px) {
+      .split { grid-template-columns: 1fr; }
+      .passage-box, .q-scroll { position: static; max-height: none; overflow: visible; }
+      .options, .intro-stats, .form-grid, .breakdown-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      header, .steps-shell, .toolbar, .actions-bar, .modal-backdrop, .toast-stack { display: none !important; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .review-card { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-certificate"></i></div>
+        <div>
+          <h1>VSTEP Diagnostic Placement Test</h1>
+          <span>Kiểm tra đầu vào • 50 câu • 50 điểm • 70 phút</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="progress-pill" id="globalProgress">
+          <i class="fa-solid fa-circle-check" style="color:#34d399"></i>
+          <span>Tiến độ: 0/50</span>
+        </div>
+        <div class="timer-pill" id="timerPill">
+          <i class="fa-regular fa-clock"></i>
+          <span id="timerText">70:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="steps-shell" id="stepsShell" style="display:none;">
+    <div class="steps-bar">
+      <button class="step-btn active" data-step="part1" onclick="goToSection('part1')">
+        <span><i class="fa-solid fa-spell-check"></i> Part 1: Grammar & Vocab</span>
+        <span class="step-meta" id="meta1">0/20</span>
+      </button>
+      <button class="step-btn" data-step="part2" onclick="goToSection('part2')">
+        <span><i class="fa-solid fa-headphones"></i> Part 2: Listening</span>
+        <span class="step-meta" id="meta2">0/15</span>
+      </button>
+      <button class="step-btn" data-step="part3" onclick="goToSection('part3')">
+        <span><i class="fa-solid fa-book-open"></i> Part 3: Reading</span>
+        <span class="step-meta" id="meta3">0/15</span>
+      </button>
+      <button class="step-btn" id="resultStepBtn" data-step="result" onclick="openResultIfReady()" disabled>
+        <span><i class="fa-solid fa-chart-column"></i> Kết quả</span>
+        <span class="step-meta" id="metaRes">---</span>
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- INTRO -->
+    <section id="intro" class="section-view active">
+      <div class="card intro-wrap">
+        <div class="badge-pill"><i class="fa-solid fa-layer-group"></i> Chẩn đoán năng lực VSTEP (A2 – C1)</div>
+        <h2>Bài Kiểm Tra Đầu Vào VSTEP</h2>
+        <p class="lead">
+          Mỗi câu đúng được <strong>1 điểm</strong> (tổng 50 điểm). Hệ thống tự động thống kê từng kỹ năng, quy đổi trình độ và xuất <strong>file PDF nhiều trang</strong> đầy đủ chi tiết.
+        </p>
+
+        <div class="intro-stats">
+          <div class="stat-box">
+            <div class="num">Part 1 • 20 điểm</div>
+            <div class="label">Grammar & Vocabulary (20 phút)</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">Part 2 • 15 điểm</div>
+            <div class="label">Listening • 3 recordings (20–25 phút)</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">Part 3 • 15 điểm</div>
+            <div class="label">Reading • 3 passages (25–30 phút)</div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="studentName">Họ và tên học viên *</label>
+            <input type="text" id="studentName" placeholder="Ví dụ: Trần Minh Thư" />
+          </div>
+          <div class="field">
+            <label for="studentTarget">Mục tiêu VSTEP (tùy chọn)</label>
+            <input type="text" id="studentTarget" placeholder="Ví dụ: VSTEP B2" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="startTest()" style="padding:14px 32px; font-size:1rem;">
+          Bắt đầu làm bài <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- PART 1 -->
+    <section id="part1" class="section-view">
+      <div class="card">
+        <div class="part-head">
+          <div>
+            <h2><i class="fa-solid fa-spell-check" style="color:var(--primary)"></i> PART 1. GRAMMAR & VOCABULARY (1–20)</h2>
+            <p>Chọn đáp án đúng nhất A, B, C hoặc D. Gợi ý thời gian: 20 phút.</p>
+          </div>
+          <span class="part-counter" id="countPart1">Đã làm: 0/20</span>
+        </div>
+        <div id="part1Container"></div>
+        <div class="actions-bar">
+          <button class="btn btn-secondary" onclick="goToSection('intro')"><i class="fa-solid fa-arrow-left"></i> Màn hình chính</button>
+          <button class="btn btn-primary" onclick="goToSection('part2')">Sang Part 2: Listening <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 2 -->
+    <section id="part2" class="section-view">
+      <div class="card">
+        <div class="part-head">
+          <div>
+            <h2><i class="fa-solid fa-headphones" style="color:var(--primary)"></i> PART 2. LISTENING (21–35)</h2>
+            <p>Nghe từng recording (khuyến nghị nghe 2 lần) và chọn đáp án đúng. Gợi ý thời gian: 20–25 phút.</p>
+          </div>
+          <span class="part-counter" id="countPart2">Đã làm: 0/15</span>
+        </div>
+
+        <div class="audio-card">
+          <div class="audio-top">
+            <div class="audio-title"><i class="fa-solid fa-volume-high" style="color:var(--primary)"></i> Recording 1 – Short conversations (Câu 21–25)</div>
+            <div class="audio-controls">
+              <button class="btn btn-outline btn-sm" onclick="showAudioHelp(1)"><i class="fa-solid fa-circle-question"></i> Lưu ý audio</button>
+            </div>
+          </div>
+          <audio id="audio1" controls preload="metadata" src="https://raw.githubusercontent.com/snaplanguages/Snap/d35bb544baeb2336bf28d25a8ee59e03037bc422/docs/lessons/recording%201.mp3"></audio>
+          <div class="audio-status" id="status1">Đang sẵn sàng tải audio từ GitHub Raw.</div>
+        </div>
+        <div id="rec1Questions"></div>
+
+        <div class="audio-card" style="margin-top:24px;">
+          <div class="audio-top">
+            <div class="audio-title"><i class="fa-solid fa-volume-high" style="color:var(--primary)"></i> Recording 2 – A conversation about a course (Câu 26–30)</div>
+            <div class="audio-controls">
+              <button class="btn btn-outline btn-sm" onclick="showAudioHelp(2)"><i class="fa-solid fa-circle-question"></i> Lưu ý audio</button>
+            </div>
+          </div>
+          <audio id="audio2" controls preload="metadata" src="https://raw.githubusercontent.com/snaplanguages/Snap/d35bb544baeb2336bf28d25a8ee59e03037bc422/docs/lessons/recording%202.mp3"></audio>
+          <div class="audio-status" id="status2">Đang sẵn sàng tải audio từ GitHub Raw.</div>
+        </div>
+        <div id="rec2Questions"></div>
+
+        <div class="audio-card" style="margin-top:24px;">
+          <div class="audio-top">
+            <div class="audio-title"><i class="fa-solid fa-volume-high" style="color:var(--primary)"></i> Recording 3 – A short academic talk (Câu 31–35)</div>
+            <div class="audio-controls">
+              <button class="btn btn-outline btn-sm" onclick="showAudioHelp(3)"><i class="fa-solid fa-circle-question"></i> Lưu ý audio</button>
+            </div>
+          </div>
+          <audio id="audio3" controls preload="metadata" src="https://raw.githubusercontent.com/snaplanguages/Snap/d35bb544baeb2336bf28d25a8ee59e03037bc422/docs/lessons/recording%203.mp3"></audio>
+          <div class="audio-status" id="status3">Đang sẵn sàng tải audio từ GitHub Raw.</div>
+        </div>
+        <div id="rec3Questions"></div>
+
+        <div class="actions-bar">
+          <button class="btn btn-secondary" onclick="goToSection('part1')"><i class="fa-solid fa-arrow-left"></i> Quay lại Part 1</button>
+          <button class="btn btn-primary" onclick="goToSection('part3')">Sang Part 3: Reading <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 3 -->
+    <section id="part3" class="section-view">
+      <div class="card">
+        <div class="part-head">
+          <div>
+            <h2><i class="fa-solid fa-book-open" style="color:var(--primary)"></i> PART 3. READING (36–50)</h2>
+            <p>Đọc 3 đoạn văn bên trái và trả lời câu hỏi 36–50. Gợi ý thời gian: 25–30 phút.</p>
+          </div>
+          <span class="part-counter" id="countPart3">Đã làm: 0/15</span>
+        </div>
+
+        <div class="split">
+          <div class="passage-box">
+            <div class="passage-label"><i class="fa-solid fa-book"></i> Passage 1. A new community library (36–40)</div>
+            <div class="passage-text">
+              <p>Last year, the town of Greenfield opened a new community library near the main bus station. The old library was small and difficult to reach, so the local council decided to move it to a more convenient location.</p>
+              <p>The new building has three floors. The first floor contains books for children, while the second floor offers a quiet study area. On the third floor, visitors can use computers and attend free workshops.</p>
+              <p>The library opens at 8 a.m. on weekdays and at 9 a.m. at weekends. It closes at 7 p.m. every day except Sunday, when it closes at 5 p.m.</p>
+              <p>Since the library opened, more than 2,000 people have become members. The council hopes to introduce a mobile library service next year for residents who live far from the town centre.</p>
+            </div>
+
+            <hr class="passage-divider">
+
+            <div class="passage-label"><i class="fa-solid fa-book"></i> Passage 2. Learning through small habits (41–45)</div>
+            <div class="passage-text">
+              <p>Many language learners believe that making rapid progress requires studying for several hours at a time. However, short and regular study sessions can also be effective, especially when learners actively recall what they have studied.</p>
+              <p>For example, instead of reading a list of new words repeatedly, learners can close the book and try to remember the meanings. This process, known as retrieval practice, helps them identify which words they have not yet mastered.</p>
+              <p>Another useful approach is spaced practice. Rather than reviewing the same material several times in one evening, learners return to it over a period of days or weeks. Although this may feel more difficult, the effort involved in remembering information after a delay can support long-term retention.</p>
+              <p>These methods do not mean that learners should avoid longer study sessions altogether. Complex tasks, such as writing an essay or analysing a lengthy text, may require more time. The important point is to choose a study method that matches the learning objective.</p>
+            </div>
+
+            <hr class="passage-divider">
+
+            <div class="passage-label"><i class="fa-solid fa-book"></i> Passage 3. The limits of measuring productivity (46–50)</div>
+            <div class="passage-text">
+              <p>Organisations increasingly use numerical indicators to evaluate employee productivity. The number of tasks completed, messages answered or hours spent online can provide managers with a convenient overview of activity. Yet such measures do not necessarily capture the quality or long-term value of an employee's contribution.</p>
+              <p>Consider a team developing a new service. One employee may complete numerous routine tasks, while another spends considerable time identifying a design problem that could otherwise lead to costly changes later. If productivity is measured solely by the number of tasks completed, the second employee's contribution may be underestimated.</p>
+              <p>The difficulty is not that quantitative measures are inherently useless. Rather, when a single indicator becomes the primary basis for evaluation, employees may adjust their behaviour to improve the indicator itself. For instance, they might prioritise easily completed tasks over more demanding work that offers greater value.</p>
+              <p>A more balanced approach would combine quantitative data with qualitative assessments, including the significance of outcomes, the complexity of tasks and contributions to team learning. Such an approach is more demanding to implement, but it may offer a more accurate picture of performance.</p>
+            </div>
+          </div>
+
+          <div class="q-scroll" id="part3Container"></div>
+        </div>
+
+        <div class="actions-bar">
+          <button class="btn btn-secondary" onclick="goToSection('part2')"><i class="fa-solid fa-arrow-left"></i> Quay lại Part 2</button>
+          <button class="btn btn-success" onclick="requestSubmit()"><i class="fa-solid fa-paper-plane"></i> Nộp bài & Chấm điểm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="result" class="section-view">
+      <div class="card">
+        <div class="result-hero">
+          <div id="resStudentMeta" style="font-size:0.95rem; color:#bfdbfe; font-weight:600;">Học viên: ---</div>
+          <h2 style="font-size:1.5rem; margin-top:4px;">KẾT QUẢ KIỂM TRA ĐẦU VÀO VSTEP</h2>
+          <div class="score-ring">
+            <strong id="resTotalScore">0/50</strong>
+            <span id="resBandLabel">---</span>
+          </div>
+          <div id="resDate" style="font-size:0.88rem; color:#e2e8f0;">Ngày thi: --/--/----</div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="breakdown-card">
+            <strong id="scoreP1">0 / 20</strong>
+            <span>Grammar & Vocabulary</span>
+          </div>
+          <div class="breakdown-card">
+            <strong id="scoreP2">0 / 15</strong>
+            <span>Listening</span>
+          </div>
+          <div class="breakdown-card">
+            <strong id="scoreP3">0 / 15</strong>
+            <span>Reading</span>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:10px; color:var(--navy);"><i class="fa-solid fa-table"></i> Thang đánh giá chẩn đoán VSTEP</h3>
+        <div class="table-wrap">
+          <table class="scale-table">
+            <thead>
+              <tr>
+                <th>Tổng điểm</th>
+                <th>Mức ước tính</th>
+                <th>Nhận xét & Định hướng</th>
+              </tr>
+            </thead>
+            <tbody id="scaleBody">
+              <tr data-min="0" data-max="19"><td>0 – 19 / 50</td><td><strong>Dưới B1 (A2)</strong></td><td>Cần củng cố ngữ pháp nền tảng, từ vựng cơ bản và luyện nghe chép chính tả.</td></tr>
+              <tr data-min="20" data-max="31"><td>20 – 31 / 50</td><td><strong>B1</strong></td><td>Nắm được cấu trúc phổ thông, cần tăng vốn từ học thuật và kỹ năng scanning/skimming.</td></tr>
+              <tr data-min="32" data-max="41"><td>32 – 41 / 50</td><td><strong>B2</strong></td><td>Nền tảng tốt, phù hợp luyện đề VSTEP B2, chú ý bẫy suy luận và từ vựng ngữ cảnh.</td></tr>
+              <tr data-min="42" data-max="50"><td>42 – 50 / 50</td><td><strong>B2+ / C1</strong></td><td>Năng lực vững vàng, sẵn sàng tối ưu tốc độ làm bài và mục tiêu điểm cao.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group">
+            <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">Tất cả (50)</button>
+            <button class="filter-chip" data-filter="wrong" onclick="setFilter('wrong')">Chỉ câu sai</button>
+            <button class="filter-chip" data-filter="correct" onclick="setFilter('correct')">Chỉ câu đúng</button>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="exportMultiPagePDF()"><i class="fa-solid fa-file-pdf"></i> Tải PDF đầy đủ</button>
+            <button class="btn btn-outline" onclick="openPreviewPopup()"><i class="fa-solid fa-eye"></i> Xem trước PDF</button>
+            <button class="btn btn-outline" onclick="copySummary()"><i class="fa-solid fa-copy"></i> Copy tóm tắt</button>
+            <button class="btn btn-secondary" onclick="requestReset()"><i class="fa-solid fa-rotate-right"></i> Làm lại</button>
+          </div>
+        </div>
+
+        <div id="reviewList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Thông báo</div>
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <div id="pdfStage" aria-hidden="true"></div>
+
+  <script>
+    const STORAGE_KEY = 'vstep_diagnostic_v1_state';
+    const TOTAL_TIME = 70 * 60;
+
+    const questions = [
+      // PART 1 (1-20)
+      { id: 1, part: 1, section: 'Section 1. Foundation (A1–A2)', topic: 'Present simple', text: "My sister ______ to university by bus every day.", options: { A: "go", B: "goes", C: "going", D: "gone" }, answer: "B" },
+      { id: 2, part: 1, section: 'Section 1. Foundation (A1–A2)', topic: 'Countable/uncountable nouns', text: "There isn't ______ milk left in the fridge.", options: { A: "many", B: "a few", C: "much", D: "several" }, answer: "C" },
+      { id: 3, part: 1, section: 'Section 1. Foundation (A1–A2)', topic: 'Past simple', text: "We ______ a new laptop last weekend.", options: { A: "buy", B: "have bought", C: "buying", D: "bought" }, answer: "D" },
+      { id: 4, part: 1, section: 'Section 1. Foundation (A1–A2)', topic: 'Prepositions of time', text: "The meeting starts ______ 9 a.m. on Monday.", options: { A: "at", B: "in", C: "on", D: "for" }, answer: "A" },
+      { id: 5, part: 1, section: 'Section 1. Foundation (A1–A2)', topic: 'Comparatives', text: "This exercise is ______ than the previous one.", options: { A: "easy", B: "easiest", C: "easier", D: "more easy" }, answer: "C" },
+      { id: 6, part: 1, section: 'Section 1. Foundation (A1–A2)', topic: 'First conditional', text: "If it rains tomorrow, we ______ at home.", options: { A: "stayed", B: "will stay", C: "would stay", D: "have stayed" }, answer: "B" },
+      { id: 7, part: 1, section: 'Section 1. Foundation (A1–A2)', topic: 'Dependent prepositions', text: "My brother is interested ______ learning foreign languages.", options: { A: "on", B: "at", C: "for", D: "in" }, answer: "D" },
+
+      { id: 8, part: 1, section: 'Section 2. Intermediate (B1)', topic: 'Present perfect', text: "I ______ in this city for five years, and I still live here.", options: { A: "have lived", B: "lived", C: "am living", D: "had lived" }, answer: "A" },
+      { id: 9, part: 1, section: 'Section 2. Intermediate (B1)', topic: 'Relative clauses', text: "The woman ______ helped me yesterday is my new teacher.", options: { A: "which", B: "whose", C: "who", D: "whom" }, answer: "C" },
+      { id: 10, part: 1, section: 'Section 2. Intermediate (B1)', topic: 'Passive voice', text: "The new shopping centre ______ next year.", options: { A: "will complete", B: "will be completed", C: "has completed", D: "is completing" }, answer: "B" },
+      { id: 11, part: 1, section: 'Section 2. Intermediate (B1)', topic: 'Collocations', text: "You should ______ a break if you feel tired.", options: { A: "do", B: "make", C: "get", D: "take" }, answer: "D" },
+      { id: 12, part: 1, section: 'Section 2. Intermediate (B1)', topic: 'Verb patterns', text: "He decided ______ a part-time job during the summer.", options: { A: "to look for", B: "looking for", C: "look for", D: "looked for" }, answer: "A" },
+      { id: 13, part: 1, section: 'Section 2. Intermediate (B1)', topic: 'Linking words', text: "The flight was cancelled ______ the bad weather.", options: { A: "although", B: "because", C: "because of", D: "despite of" }, answer: "C" },
+      { id: 14, part: 1, section: 'Section 2. Intermediate (B1)', topic: 'Past perfect', text: "When I arrived at the station, the train ______.", options: { A: "already leaves", B: "had already left", C: "has already left", D: "is already leaving" }, answer: "B" },
+
+      { id: 15, part: 1, section: 'Section 3. Upper-intermediate to Advanced (B2–C1)', topic: 'Third conditional', text: "If I had known about the meeting, I ______ it.", options: { A: "will attend", B: "would attend", C: "attended", D: "would have attended" }, answer: "D" },
+      { id: 16, part: 1, section: 'Section 3. Upper-intermediate to Advanced (B2–C1)', topic: 'Despite + V-ing', text: "Despite ______ very little time to prepare, she gave an excellent presentation.", options: { A: "having", B: "have", C: "she had", D: "to have" }, answer: "A" },
+      { id: 17, part: 1, section: 'Section 3. Upper-intermediate to Advanced (B2–C1)', topic: 'Academic vocabulary', text: "The company is trying to ______ the impact of rising energy costs.", options: { A: "postpone", B: "withdraw", C: "mitigate", D: "restore" }, answer: "C" },
+      { id: 18, part: 1, section: 'Section 3. Upper-intermediate to Advanced (B2–C1)', topic: 'Inversion', text: "Not until the results were published ______ the extent of the problem.", options: { A: "we understood", B: "did we understand", C: "we had understood", D: "had we understand" }, answer: "B" },
+      { id: 19, part: 1, section: 'Section 3. Upper-intermediate to Advanced (B2–C1)', topic: 'Given + noun phrase', text: "The findings should be interpreted with caution, ______ the small sample size.", options: { A: "whereas", B: "unless", C: "nevertheless", D: "given" }, answer: "D" },
+      { id: 20, part: 1, section: 'Section 3. Upper-intermediate to Advanced (B2–C1)', topic: 'Subjunctive', text: "The manager insisted that the report ______ before Friday.", options: { A: "be submitted", B: "is submitting", C: "submitted", D: "has submitting" }, answer: "A" },
+
+      // PART 2 (21-35)
+      { id: 21, part: 2, rec: 1, topic: '8:45', text: "What time will the woman arrive at the café?", options: { A: "8:15", B: "8:30", C: "8:45", D: "9:00" }, answer: "C" },
+      { id: 22, part: 2, rec: 1, topic: 'A pen', text: "What does the man need to buy?", options: { A: "A notebook", B: "A pen", C: "A textbook", D: "A folder" }, answer: "B" },
+      { id: 23, part: 2, rec: 1, topic: 'Room 305', text: "Where will the class take place?", options: { A: "Room 201", B: "Room 205", C: "Room 301", D: "Room 305" }, answer: "D" },
+      { id: 24, part: 2, rec: 1, topic: 'Change an appointment', text: "Why is the woman calling?", options: { A: "To cancel an appointment", B: "To confirm a payment", C: "To change an appointment", D: "To ask for directions" }, answer: "C" },
+      { id: 25, part: 2, rec: 1, topic: '£15', text: "How much did the man pay for the ticket?", options: { A: "£12", B: "£15", C: "£18", D: "£20" }, answer: "B" },
+
+      { id: 26, part: 2, rec: 2, topic: 'Digital photography', text: "What course is the woman interested in?", options: { A: "Business management", B: "Digital photography", C: "Graphic design", D: "English communication" }, answer: "B" },
+      { id: 27, part: 2, rec: 2, topic: '12 May', text: "When does the course begin?", options: { A: "6 May", B: "12 May", C: "16 May", D: "20 May" }, answer: "B" },
+      { id: 28, part: 2, rec: 2, topic: 'Twice a week', text: "How often will the students attend classes?", options: { A: "Once a week", B: "Twice a week", C: "Three times a week", D: "Every weekday" }, answer: "B" },
+      { id: 29, part: 2, rec: 2, topic: 'Work schedule', text: "What is the woman's main concern?", options: { A: "The course fee", B: "The location of the classroom", C: "Her lack of experience", D: "Her work schedule" }, answer: "D" },
+      { id: 30, part: 2, rec: 2, topic: 'Join the evening group', text: "What does the man suggest she do?", options: { A: "Join the evening group", B: "Take a different course", C: "Apply for a discount", D: "Wait until next year" }, answer: "A" },
+
+      { id: 31, part: 2, rec: 3, topic: 'Effect of sleep on learning', text: "What is the main topic of the talk?", options: { A: "The effect of sleep on learning", B: "The development of online courses", C: "The benefits of physical exercise", D: "The causes of workplace stress" }, answer: "A" },
+      { id: 32, part: 2, rec: 3, topic: 'Strengthening memories', text: "According to the speaker, what happens during sleep?", options: { A: "The brain stops processing information.", B: "The brain strengthens some newly formed memories.", C: "All information learned during the day is stored permanently.", D: "The brain becomes less active in every area." }, answer: "B" },
+      { id: 33, part: 2, rec: 3, topic: 'Difficulty concentrating', text: "Why might studying all night be ineffective?", options: { A: "Students may have difficulty concentrating the next day.", B: "Students may spend too much time reviewing notes.", C: "Students may forget how to organise their materials.", D: "Students may become less interested in the subject." }, answer: "A" },
+      { id: 34, part: 2, rec: 3, topic: 'Regular review and adequate sleep', text: "What does the speaker recommend?", options: { A: "Studying only in the morning", B: "Avoiding all evening activities", C: "Reviewing material regularly and sleeping adequately", D: "Replacing sleep with short breaks" }, answer: "C" },
+      { id: 35, part: 2, rec: 3, topic: 'Explain and offer advice', text: "What is the speaker's main purpose?", options: { A: "To criticise traditional education", B: "To advertise a new learning method", C: "To explain a relationship and offer practical advice", D: "To compare the performance of different universities" }, answer: "C" },
+
+      // PART 3 (36-50)
+      { id: 36, part: 3, topic: 'Specific information', text: "Why did the council move the library?", options: { A: "The old building was too expensive to maintain.", B: "The old library was small and inconveniently located.", C: "The town needed a larger bus station.", D: "The council wanted to build a school." }, answer: "B" },
+      { id: 37, part: 3, topic: 'Scanning', text: "Where can visitors study in a quiet area?", options: { A: "On the first floor", B: "On the second floor", C: "On the third floor", D: "Near the bus station" }, answer: "B" },
+      { id: 38, part: 3, topic: 'Scanning', text: "What time does the library close on Sunday?", options: { A: "5 p.m.", B: "7 p.m.", C: "8 p.m.", D: "9 p.m." }, answer: "A" },
+      { id: 39, part: 3, topic: 'Vocabulary', text: "The word “residents” is closest in meaning to:", options: { A: "visitors", B: "workers", C: "people who live in a place", D: "people who travel frequently" }, answer: "C" },
+      { id: 40, part: 3, topic: 'Specific information', text: "What does the council plan to do next year?", options: { A: "Open another building in the town centre", B: "Extend the library's opening hours", C: "Introduce a paid membership programme", D: "Provide a mobile library service" }, answer: "D" },
+
+      { id: 41, part: 3, topic: 'Main idea', text: "What is the main idea of the passage?", options: { A: "Language learners should avoid studying for long periods.", B: "Effective learning can involve regular practice and suitable methods.", C: "Reading is the most important language skill.", D: "Learners should memorise every word in a textbook." }, answer: "B" },
+      { id: 42, part: 3, topic: 'Understanding details', text: "What is retrieval practice?", options: { A: "Trying to remember information without looking at the answer", B: "Reading the same material several times", C: "Studying a new topic before an examination", D: "Writing down every word in a text" }, answer: "A" },
+      { id: 43, part: 3, topic: 'Vocabulary in context', text: "The word “retention” in paragraph 3 is closest in meaning to:", options: { A: "the ability to translate", B: "the process of forgetting", C: "the ability to keep information in memory", D: "the speed of reading" }, answer: "C" },
+      { id: 44, part: 3, topic: 'Cause and effect', text: "Why might spaced practice feel more difficult?", options: { A: "Learners must study several subjects at once.", B: "Learners have to recall information after some time has passed.", C: "Learners cannot use their study materials.", D: "Learners must complete an essay every day." }, answer: "B" },
+      { id: 45, part: 3, topic: "Author's view", text: "Which statement would the author most likely agree with?", options: { A: "All learning tasks require the same amount of time.", B: "Short sessions are always better than longer sessions.", C: "Longer study sessions are unnecessary for language learners.", D: "Study methods should be selected according to the learning goal." }, answer: "D" },
+
+      { id: 46, part: 3, topic: 'Main argument', text: "What is the author's main argument?", options: { A: "Organisations should stop evaluating employees.", B: "Numerical indicators alone may provide an incomplete picture of productivity.", C: "Employees who complete more tasks are less productive.", D: "Qualitative assessments should replace all numerical data." }, answer: "B" },
+      { id: 47, part: 3, topic: 'Purpose of example', text: "Why does the author mention the employee who identifies a design problem?", options: { A: "To illustrate a contribution that may not be reflected in task counts", B: "To demonstrate that design work is more difficult than routine work", C: "To show that managers should assign fewer tasks", D: "To explain why employees prefer working independently" }, answer: "A" },
+      { id: 48, part: 3, topic: 'Vocabulary in context', text: "The phrase “inherently useless” in paragraph 3 is closest in meaning to:", options: { A: "difficult to measure accurately", B: "useful only in certain industries", C: "without value by their very nature", D: "expensive to implement" }, answer: "C" },
+      { id: 49, part: 3, topic: 'Inference', text: "What can be inferred about employees when a single indicator determines their evaluation?", options: { A: "They may focus on improving the indicator rather than overall performance.", B: "They will necessarily become less interested in their work.", C: "They are likely to stop completing routine tasks.", D: "They will always produce higher-quality work." }, answer: "A" },
+      { id: 50, part: 3, topic: "Author's attitude", text: "Which best describes the author's attitude towards productivity measurement?", options: { A: "Completely opposed to measurement", B: "Uninterested in evaluation methods", C: "Supportive of numerical measures without qualification", D: "Supportive of a balanced and contextual approach" }, answer: "D" }
+    ];
+
+    let state = {
+      name: '',
+      target: '',
+      answers: {},
+      timeLeft: TOTAL_TIME,
+      submitted: false,
+      resultData: null,
+      filter: 'all'
+    };
+    let timerId = null;
+
+    function showToast(msg, type = 'success') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      const icon = type === 'success' ? 'fa-circle-check' : type === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-xmark';
+      el.className = `toast ${type}`;
+      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 3200);
+    }
+
+    function openModal({ title, icon = 'fa-circle-info', bodyHtml, buttons = [], wide = false }) {
+      const box = document.getElementById('modalBox');
+      box.classList.toggle('wide', wide);
+      document.getElementById('modalTitle').innerHTML = `<i class="fa-solid ${icon}" style="color:var(--primary)"></i><span>${title}</span>`;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      const footer = document.getElementById('modalFooter');
+      footer.innerHTML = '';
+      buttons.forEach(btn => {
+        const b = document.createElement('button');
+        b.className = `btn ${btn.className || 'btn-secondary'}`;
+        b.innerHTML = btn.label;
+        b.onclick = () => { if (btn.onClick) btn.onClick(); if (btn.close !== false) closeModal(); };
+        footer.appendChild(b);
+      });
+      document.getElementById('modalBackdrop').classList.add('show');
+    }
+
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('show'); }
+    document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        state = { ...state, ...JSON.parse(raw) };
+        if (state.name) document.getElementById('studentName').value = state.name;
+        if (state.target) document.getElementById('studentTarget').value = state.target;
+      } catch (_) {}
+    }
+
+    function createQCard(q) {
+      const card = document.createElement('div');
+      card.className = `q-card ${state.answers[q.id] ? 'answered' : ''}`;
+      card.id = `qCard-${q.id}`;
+      const opts = Object.entries(q.options).map(([k, v]) => {
+        const checked = state.answers[q.id] === k;
+        return `<label class="opt ${checked ? 'selected' : ''}" id="opt-${q.id}-${k}">
+          <input type="radio" name="q${q.id}" value="${k}" ${checked ? 'checked' : ''} onchange="pickAnswer(${q.id}, '${k}')">
+          <span><strong>${k}.</strong> ${v}</span>
+        </label>`;
+      }).join('');
+      card.innerHTML = `<div class="q-title"><span class="q-tag">Câu ${q.id}</span>${q.text}</div><div class="options">${opts}</div>`;
+      return card;
+    }
+
+    function renderQuestions() {
+      const p1 = document.getElementById('part1Container');
+      const r1 = document.getElementById('rec1Questions');
+      const r2 = document.getElementById('rec2Questions');
+      const r3 = document.getElementById('rec3Questions');
+      const p3 = document.getElementById('part3Container');
+      p1.innerHTML = r1.innerHTML = r2.innerHTML = r3.innerHTML = p3.innerHTML = '';
+
+      let lastSection = '';
+      questions.forEach(q => {
+        if (q.part === 1) {
+          if (q.section !== lastSection) {
+            lastSection = q.section;
+            const div = document.createElement('div');
+            div.className = 'section-divider';
+            div.textContent = q.section;
+            p1.appendChild(div);
+          }
+          p1.appendChild(createQCard(q));
+        } else if (q.part === 2) {
+          if (q.rec === 1) r1.appendChild(createQCard(q));
+          else if (q.rec === 2) r2.appendChild(createQCard(q));
+          else r3.appendChild(createQCard(q));
+        } else {
+          p3.appendChild(createQCard(q));
+        }
+      });
+    }
+
+    function pickAnswer(qId, key) {
+      if (state.submitted) return;
+      state.answers[qId] = key;
+      ['A', 'B', 'C', 'D'].forEach(k => {
+        const el = document.getElementById(`opt-${qId}-${k}`);
+        if (el) el.classList.toggle('selected', k === key);
+      });
+      document.getElementById(`qCard-${qId}`).classList.add('answered');
+      updateProgress();
+      saveState();
+    }
+
+    function updateProgress() {
+      const c1 = questions.filter(q => q.part === 1 && state.answers[q.id]).length;
+      const c2 = questions.filter(q => q.part === 2 && state.answers[q.id]).length;
+      const c3 = questions.filter(q => q.part === 3 && state.answers[q.id]).length;
+      const total = c1 + c2 + c3;
+      document.getElementById('globalProgress').innerHTML = `<i class="fa-solid fa-circle-check" style="color:#34d399"></i><span>Tiến độ: ${total}/50</span>`;
+      document.getElementById('countPart1').textContent = `Đã làm: ${c1}/20`;
+      document.getElementById('countPart2').textContent = `Đã làm: ${c2}/15`;
+      document.getElementById('countPart3').textContent = `Đã làm: ${c3}/15`;
+      document.getElementById('meta1').textContent = `${c1}/20`;
+      document.getElementById('meta2').textContent = `${c2}/15`;
+      document.getElementById('meta3').textContent = `${c3}/15`;
+    }
+
+    function setupAudioListeners() {
+      [1, 2, 3].forEach(n => {
+        const audio = document.getElementById(`audio${n}`);
+        const status = document.getElementById(`status${n}`);
+        audio.addEventListener('canplay', () => { status.textContent = 'Audio đã sẵn sàng phát.'; });
+        audio.addEventListener('error', () => {
+          status.innerHTML = '<span style="color:var(--danger)">Không tải được audio từ GitHub Raw. Bấm "Lưu ý audio" để xem cách khắc phục.</span>';
+        });
+      });
+    }
+
+    function showAudioHelp(n) {
+      openModal({
+        title: `Lưu ý phát Recording ${n}`,
+        icon: 'fa-headphones',
+        bodyHtml: `
+          File đã chuyển link GitHub <code>/blob/</code> sang <code>raw.githubusercontent.com</code> để trình duyệt có thể phát trực tiếp.<br><br>
+          Nếu gặp lỗi mạng hoặc chặn tải:
+          <ul style="margin-left:18px; margin-top:6px;">
+            <li>Tải 3 file <code>recording 1.mp3</code>, <code>recording 2.mp3</code>, <code>recording 3.mp3</code> về đặt cùng thư mục với file HTML.</li>
+            <li>Đổi thuộc tính <code>src</code> của thẻ <code>&lt;audio&gt;</code> thành đường dẫn tương đối.</li>
+          </ul>
+        `,
+        buttons: [{ label: 'Đã hiểu', className: 'btn-primary' }]
+      });
+    }
+
+    function startTest() {
+      const name = document.getElementById('studentName').value.trim();
+      const target = document.getElementById('studentTarget').value.trim();
+      if (!name) {
+        openModal({
+          title: 'Thiếu họ tên học viên',
+          icon: 'fa-triangle-exclamation',
+          bodyHtml: 'Vui lòng nhập <strong>Họ và tên học viên</strong> trước khi bắt đầu làm bài.',
+          buttons: [{ label: 'Đã hiểu', className: 'btn-primary', onClick: () => document.getElementById('studentName').focus() }]
+        });
+        return;
+      }
+      state.name = name;
+      state.target = target;
+      saveState();
+      document.getElementById('stepsShell').style.display = 'block';
+      goToSection('part1');
+      if (!state.submitted) startTimer();
+      showToast(`Chào ${name}! Chúc bạn làm bài tốt.`);
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      renderTimer();
+      timerId = setInterval(() => {
+        if (state.submitted) return clearInterval(timerId);
+        if (state.timeLeft <= 0) {
+          clearInterval(timerId);
+          openModal({
+            title: 'Hết giờ làm bài',
+            icon: 'fa-clock',
+            bodyHtml: 'Thời gian 70 phút đã kết thúc. Hệ thống sẽ tự động chấm điểm.',
+            buttons: [{ label: 'Xem kết quả', className: 'btn-primary', onClick: () => finalizeTest() }]
+          });
+          return;
+        }
+        state.timeLeft--;
+        renderTimer();
+        if (state.timeLeft % 15 === 0) saveState();
+      }, 1000);
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+      const s = String(state.timeLeft % 60).padStart(2, '0');
+      document.getElementById('timerText').textContent = `${m}:${s}`;
+      document.getElementById('timerPill').classList.toggle('warning', state.timeLeft <= 300 && !state.submitted);
+    }
+
+    function goToSection(id) {
+      document.querySelectorAll('.section-view').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.step-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.step === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openResultIfReady() { if (state.submitted) goToSection('result'); }
+
+    function requestSubmit() {
+      if (state.submitted) return goToSection('result');
+      const answered = Object.keys(state.answers).length;
+      const missing = 50 - answered;
+      openModal({
+        title: 'Xác nhận nộp bài VSTEP',
+        icon: 'fa-paper-plane',
+        bodyHtml: missing > 0
+          ? `Bạn mới làm <strong>${answered}/50</strong> câu (còn <strong>${missing}</strong> câu bỏ trống). Bạn có chắc chắn muốn nộp bài?`
+          : `Bạn đã hoàn thành đủ <strong>50/50</strong> câu. Nộp bài và chấm điểm ngay?`,
+        buttons: [
+          { label: 'Làm tiếp', className: 'btn-secondary' },
+          { label: '<i class="fa-solid fa-check"></i> Nộp bài', className: 'btn-success', onClick: () => finalizeTest() }
+        ]
+      });
+    }
+
+    function getBand(total) {
+      if (total <= 19) return { band: 'Dưới B1 (A2)', note: 'Cần củng cố ngữ pháp nền tảng, từ vựng cơ bản và luyện nghe chép chính tả.' };
+      if (total <= 31) return { band: 'B1', note: 'Nắm được cấu trúc phổ thông, cần tăng vốn từ học thuật và kỹ năng scanning/skimming.' };
+      if (total <= 41) return { band: 'B2', note: 'Nền tảng tốt, phù hợp luyện đề VSTEP B2, chú ý bẫy suy luận và từ vựng ngữ cảnh.' };
+      return { band: 'B2+ / C1', note: 'Năng lực vững vàng, sẵn sàng tối ưu tốc độ làm bài và mục tiêu điểm cao.' };
+    }
+
+    function finalizeTest() {
+      state.submitted = true;
+      clearInterval(timerId);
+      document.getElementById('timerPill').classList.remove('warning');
+
+      let p1 = 0, p2 = 0, p3 = 0;
+      const details = questions.map(q => {
+        const userAns = state.answers[q.id] || null;
+        const isCorrect = userAns === q.answer;
+        if (isCorrect) {
+          if (q.part === 1) p1++;
+          else if (q.part === 2) p2++;
+          else p3++;
+        }
+        return {
+          id: q.id, part: q.part, topic: q.topic, text: q.text,
+          userAns,
+          userAnsText: userAns ? `${userAns}. ${q.options[userAns]}` : 'Bỏ trống',
+          correctAns: q.answer,
+          correctAnsText: `${q.answer}. ${q.options[q.answer]}`,
+          isCorrect
+        };
+      });
+
+      const total = p1 + p2 + p3;
+      const bandInfo = getBand(total);
+
+      state.resultData = {
+        name: state.name || document.getElementById('studentName').value.trim() || 'Học viên',
+        target: state.target || document.getElementById('studentTarget').value.trim() || 'Chưa cập nhật',
+        p1, p2, p3, total,
+        band: bandInfo.band,
+        note: bandInfo.note,
+        dateStr: new Date().toLocaleDateString('vi-VN'),
+        details
+      };
+
+      saveState();
+      renderResult();
+      goToSection('result');
+      showToast(`Đã chấm xong: ${total}/50 điểm!`);
+    }
+
+    function renderResult() {
+      const r = state.resultData;
+      if (!r) return;
+      document.getElementById('resultStepBtn').disabled = false;
+      document.getElementById('metaRes').textContent = `${r.total}/50`;
+      document.getElementById('resStudentMeta').textContent = `Học viên: ${r.name} • Mục tiêu: ${r.target}`;
+      document.getElementById('resTotalScore').textContent = `${r.total}/50`;
+      document.getElementById('resBandLabel').textContent = r.band;
+      document.getElementById('resDate').textContent = `Ngày thi: ${r.dateStr}`;
+      document.getElementById('scoreP1').textContent = `${r.p1} / 20`;
+      document.getElementById('scoreP2').textContent = `${r.p2} / 15`;
+      document.getElementById('scoreP3').textContent = `${r.p3} / 15`;
+
+      document.querySelectorAll('#scaleBody tr').forEach(tr => {
+        const min = Number(tr.dataset.min), max = Number(tr.dataset.max);
+        tr.classList.toggle('active-row', r.total >= min && r.total <= max);
+      });
+
+      renderReview();
+      buildPdfStage();
+    }
+
+    function setFilter(mode) {
+      state.filter = mode;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.filter === mode));
+      renderReview();
+    }
+
+    function renderReview() {
+      const r = state.resultData;
+      if (!r) return;
+      const list = document.getElementById('reviewList');
+      const partNames = { 1: 'Grammar & Vocab', 2: 'Listening', 3: 'Reading' };
+      const items = r.details.filter(d => state.filter === 'all' ? true : state.filter === 'correct' ? d.isCorrect : !d.isCorrect);
+
+      list.innerHTML = items.map(d => `
+        <div class="review-card ${d.isCorrect ? 'correct' : 'wrong'}">
+          <div class="review-badge"><i class="fa-solid ${d.isCorrect ? 'fa-check' : 'fa-xmark'}"></i> ${d.isCorrect ? 'Đúng (+1)' : 'Sai / Bỏ trống (0)'}</div>
+          <div class="review-q">Câu ${d.id} (${partNames[d.part]} • ${d.topic}): ${d.text}</div>
+          <div class="review-ans">
+            <strong>Bạn chọn:</strong> <span style="color:${d.isCorrect ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">${d.userAnsText}</span>
+            ${!d.isCorrect ? ` &nbsp;|&nbsp; <strong>Đáp án đúng:</strong> <span style="color:var(--success); font-weight:700;">${d.correctAnsText}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function buildPdfStage() {
+      const r = state.resultData;
+      if (!r) return;
+      const partNames = { 1: 'Grammar & Vocab', 2: 'Listening', 3: 'Reading' };
+      const rows = r.details.map(d => `
+        <div class="pdf-item ${d.isCorrect ? 'ok' : 'no'}">
+          <div style="font-size:0.86rem; font-weight:700;">Câu ${d.id} (${partNames[d.part]} • ${d.topic}) — ${d.isCorrect ? 'ĐÚNG' : 'SAI'}</div>
+          <div style="font-size:0.82rem; margin:3px 0;">${d.text}</div>
+          <div style="font-size:0.8rem;"><strong>Bạn chọn:</strong> ${d.userAnsText}${!d.isCorrect ? ` | <strong>Đáp án:</strong> ${d.correctAnsText}` : ''}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('pdfStage').innerHTML = `
+        <div class="pdf-banner">
+          <div>
+            <h2 style="font-size:1.2rem; margin-bottom:4px;">BÁO CÁO KẾT QUẢ VSTEP DIAGNOSTIC TEST</h2>
+            <p style="font-size:0.84rem; color:#cbd5e1;">Học viên: <strong>${r.name}</strong> • Mục tiêu: ${r.target} • Ngày thi: ${r.dateStr}</p>
+          </div>
+          <div class="pdf-score-box">
+            <strong>${r.total}/50</strong>
+            <span style="font-size:0.78rem; color:#e2e8f0;">${r.band}</span>
+          </div>
+        </div>
+        <div class="pdf-grid">
+          <div class="pdf-box"><strong>Grammar & Vocab</strong><br>${r.p1} / 20</div>
+          <div class="pdf-box"><strong>Listening</strong><br>${r.p2} / 15</div>
+          <div class="pdf-box"><strong>Reading</strong><br>${r.p3} / 15</div>
+        </div>
+        <p style="font-size:0.85rem; margin-bottom:10px;"><strong>Nhận xét:</strong> ${r.note}</p>
+        <div class="pdf-section">Chi tiết 50 câu hỏi</div>
+        ${rows}
+      `;
+    }
+
+    function openPreviewPopup() {
+      if (!state.resultData) return;
+      buildPdfStage();
+      openModal({
+        title: 'Xem trước file PDF VSTEP (Đầy đủ nhiều trang)',
+        icon: 'fa-eye',
+        wide: true,
+        bodyHtml: `<div style="max-height:65vh; overflow:auto; border:1px solid var(--border); border-radius:10px; background:#f1f5f9; padding:12px;">${document.getElementById('pdfStage').innerHTML}</div>`,
+        buttons: [
+          { label: 'Đóng', className: 'btn-secondary' },
+          { label: '<i class="fa-solid fa-print"></i> In trực tiếp', className: 'btn-outline', onClick: () => window.print() },
+          { label: '<i class="fa-solid fa-file-pdf"></i> Tải PDF ngay', className: 'btn-primary', onClick: () => exportMultiPagePDF() }
+        ]
+      });
+    }
+
+    async function exportMultiPagePDF() {
+      const r = state.resultData;
+      if (!r) return;
+      buildPdfStage();
+      const stage = document.getElementById('pdfStage');
+      showToast('Đang xuất PDF nhiều trang...', 'warn');
+
+      try {
+        const canvas = await html2canvas(stage, { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: stage.scrollWidth });
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const margin = 8;
+        const printableW = pdf.internal.pageSize.getWidth() - margin * 2;
+        const printableH = pdf.internal.pageSize.getHeight() - margin * 2;
+        const pxPerMm = canvas.width / printableW;
+        const slicePx = Math.floor(printableH * pxPerMm);
+
+        let y = 0, page = 0;
+        while (y < canvas.height) {
+          const h = Math.min(slicePx, canvas.height - y);
+          const slice = document.createElement('canvas');
+          slice.width = canvas.width;
+          slice.height = h;
+          slice.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+          if (page > 0) pdf.addPage();
+          pdf.addImage(slice.toDataURL('image/jpeg', 0.94), 'JPEG', margin, margin, printableW, h / pxPerMm);
+          y += h;
+          page++;
+        }
+
+        const safe = r.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        pdf.save(`Ket_Qua_VSTEP_${safe || 'Hoc_vien'}.pdf`);
+        showToast(`Đã xuất PDF thành công (${page} trang)!`, 'success');
+      } catch (err) {
+        console.error(err);
+        openModal({
+          title: 'Xuất PDF tự động thất bại',
+          icon: 'fa-triangle-exclamation',
+          bodyHtml: 'Vui lòng dùng <strong>In trực tiếp</strong> và chọn <em>Save as PDF</em> để lưu toàn bộ nội dung.',
+          buttons: [
+            { label: 'Đóng', className: 'btn-secondary' },
+            { label: '<i class="fa-solid fa-print"></i> In trực tiếp', className: 'btn-primary', onClick: () => window.print() }
+          ]
+        });
+      }
+    }
+
+    async function copySummary() {
+      const r = state.resultData;
+      if (!r) return;
+      const text = [
+        `Kết quả VSTEP Diagnostic Test — ${r.name}`,
+        `• Tổng điểm: ${r.total}/50 (${r.band})`,
+        `• Grammar & Vocab: ${r.p1}/20 | Listening: ${r.p2}/15 | Reading: ${r.p3}/15`
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Đã sao chép tóm tắt kết quả!');
+      } catch (_) {
+        openModal({ title: 'Tóm tắt kết quả', icon: 'fa-copy', bodyHtml: `<pre style="white-space:pre-wrap;">${text}</pre>`, buttons: [{ label: 'Đóng', className: 'btn-primary' }] });
+      }
+    }
+
+    function requestReset() {
+      openModal({
+        title: 'Làm lại bài kiểm tra VSTEP?',
+        icon: 'fa-rotate-right',
+        bodyHtml: 'Toàn bộ đáp án và kết quả hiện tại sẽ bị xóa.',
+        buttons: [
+          { label: 'Hủy', className: 'btn-secondary' },
+          { label: 'Xóa & Làm lại', className: 'btn-danger', onClick: () => { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
+        ]
+      });
+    }
+
+    // Init
+    loadState();
+    renderQuestions();
+    setupAudioListeners();
+    updateProgress();
+    renderTimer();
+    if (state.submitted && state.resultData) {
+      document.getElementById('stepsShell').style.display = 'block';
+      renderResult();
+      goToSection('result');
+    }
+  </script>
+</body>
+</html>
