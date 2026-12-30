@@ -1,7 +1,6 @@
 window.DICTATION_LESSON = {
   title: "Part 1 – Test 1 (ETS 2019)",
   items: [
-    // QUESTION 1
     {
       en: "She's searching in her handbag.",
       vi: "Cô ấy đang kiếm trong túi xách của mình.",
