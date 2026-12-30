@@ -1,4 +1,3 @@
-
 window.DICTATION_LESSON = {
   title: "Part 1 – Test 1 (ETS 2019)",
   items: [
