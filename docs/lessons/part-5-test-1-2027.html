@@ -838,7 +838,7 @@ function showMenu(x, y, mode) {
   let mw = menu.offsetWidth, mh = menu.offsetHeight;
   menu.style.left = (x + mw > window.innerWidth ? window.innerWidth - mw - 10 : x) + "px";
   menu.style.top = (y + mh > window.innerHeight ? window.innerHeight - mh - 10 : y) + "px";
-  menu.children.style.display = (mode === "add") ? "block" : "none";
+  menu.children[0].style.display = (mode === "add") ? "block" : "none";
   menu.children[1].style.display = (mode === "remove") ? "block" : "none";
 }
 
@@ -1121,7 +1121,11 @@ async function saveAttemptToHistory(score, total, answersArray) {
   localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
 
   if (window.syncHistoryToFirebase) {
-    await window.syncHistoryToFirebase(attempt, TEST_ID);
+    const synced = await window.syncHistoryToFirebase(attempt, TEST_ID);
+    if (synced && synced.docId) {
+      history[0] = synced;
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }
   }
 }
 
@@ -1191,21 +1195,29 @@ function closeConfirmDelete() {
 }
 
 async function executeDelete() {
-  if (pendingDeleteId !== null) {
-    document.getElementById('customConfirmDeleteOverlay').style.display = 'none';
-    let listEl = document.getElementById("historyList");
-    listEl.innerHTML = `<div style="text-align:center; color:#64748b; padding: 15px; font-weight: bold;">Đang dọn dẹp... 🗑️☁️</div>`;
-    if (window.currentUserUid && window.deleteHistoryDocFirebase && typeof pendingDeleteId === 'string') {
-      await window.deleteHistoryDocFirebase(pendingDeleteId);
-    }
-    let history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-    history = history.filter(h => h.id != pendingDeleteId && h.docId != pendingDeleteId);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-    pendingDeleteId = null;
-    openHistoryModal();
-  }
-}
+  if (pendingDeleteId === null) return;
+  const targetId = pendingDeleteId;
+  pendingDeleteId = null;
+  document.getElementById('customConfirmDeleteOverlay').style.display = 'none';
 
+  let listEl = document.getElementById("historyList");
+  listEl.innerHTML = `<div style="text-align:center; color:#64748b; padding: 15px; font-weight: bold;">Đang dọn dẹp... 🗑️☁️</div>`;
+
+  if (window.currentUserUid && window.deleteHistoryDocFirebase && typeof targetId === 'string') {
+    const ok = await window.deleteHistoryDocFirebase(targetId);
+    if (!ok) {
+      showCustomAlert("Không xóa được trên máy chủ (kiểm tra mạng hoặc Firestore Rules).");
+      openHistoryModal();
+      return;
+    }
+  }
+
+  let history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+  history = history.filter(h => String(h.id) !== String(targetId) && String(h.docId) !== String(targetId));
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  openHistoryModal();
+}
+  
 function restoreAttempt(index) {
   let attempt = currentHistoryList[index];
   if(!attempt) return;
@@ -1292,10 +1304,14 @@ window.getHistoryFromFirebase = async function(testId) {
 };
 
 window.deleteHistoryDocFirebase = async function(docId) {
-  if (!window.currentUserUid || !docId) return;
+  if (!window.currentUserUid || !docId) return false;
   try {
     await deleteDoc(doc(db, "snapenglish_history", docId));
-  } catch (e) { console.error("Lỗi xóa lịch sử:", e); }
+    return true;
+  } catch (e) {
+    console.error("Lỗi xóa lịch sử:", e);
+    return false;
+  }
 };
 
 function calculateToeicScore(skill, correct, total) {
