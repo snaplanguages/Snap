@@ -206,6 +206,3 @@ window.DICTATION_LESSON = {
     }
   ]
 };
-```[cite: 5]
-
-Bạn chỉ cần lưu đoạn code trên thành `data/part-1-test-1-2019.js`, rồi mở `dictation-player.html?lesson=part-1-test-1-2019` (hoặc bấm trực tiếp từ `daily-dictation-toeic.html`) là chạy ngay!
