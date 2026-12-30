@@ -7,7 +7,7 @@ window.DICTATION_LESSON = {
       grammar: "Thì hiện tại tiếp diễn (She is + V-ing) mô tả hành động đang xảy ra tại thời điểm nói.",
       vocab: ["search in (tìm kiếm trong)", "handbag (túi xách)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-1.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q01_a.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q01_a.mp3"
     },
     {
       en: "She's looking in a display case.",
@@ -15,7 +15,7 @@ window.DICTATION_LESSON = {
       grammar: "look in: nhìn vào bên trong.",
       vocab: ["display case (khung/tủ trưng bày)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-1.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q01_b.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q01_b.mp3"
     },
     {
       en: "She's paying for a purchase.",
@@ -23,7 +23,7 @@ window.DICTATION_LESSON = {
       grammar: "pay for: trả tiền cho cái gì đó.",
       vocab: ["purchase (đồ được mua, sự thanh toán)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-1.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q01_c.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q01_c.mp3"
     },
     {
       en: "She's holding some flowers.",
@@ -31,7 +31,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["hold (cầm, nắm, giữ)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-1.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q01_d.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q01_d.mp3"
     },
 
     // QUESTION 2
@@ -41,7 +41,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["switch off (tắt)", "lamp (đèn bàn, đèn ngủ)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-2.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q02_a.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q02_a.mp3"
     },
     {
       en: "The man is opening some curtains.",
@@ -49,7 +49,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["curtain (rèm cửa)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-2.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q02_b.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q02_b.mp3"
     },
     {
       en: "The man is seated by a window.",
@@ -57,7 +57,7 @@ window.DICTATION_LESSON = {
       grammar: "is seated: mang nghĩa trạng thái 'đang ngồi'. 'by' chỉ vị trí bên cạnh.",
       vocab: ["seated (ngồi)", "by a window (bên cạnh cửa sổ)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-2.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q02_c.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q02_c.mp3"
     },
     {
       en: "The man is hanging some photographs on the wall.",
@@ -65,7 +65,7 @@ window.DICTATION_LESSON = {
       grammar: "hang... on... : treo cái gì lên bề mặt nào đó.",
       vocab: ["hang (treo)", "photograph (bức ảnh)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-2.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q02_d.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q02_d.mp3"
     },
 
     // QUESTION 3
@@ -75,7 +75,7 @@ window.DICTATION_LESSON = {
       grammar: "Bị động hiện tại đơn (are + V3/ed) diễn tả trạng thái của đồ vật.",
       vocab: ["arrange (sắp xếp)", "in a circle (theo vòng tròn)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-3.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q03_a.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q03_a.mp3"
     },
     {
       en: "Some stairs are being cleaned.",
@@ -83,7 +83,7 @@ window.DICTATION_LESSON = {
       grammar: "Bị động hiện tại tiếp diễn (are being + V3/ed) diễn tả hành động đang được thực hiện bởi ai đó.",
       vocab: ["stairs (bậc thang)", "clean (lau chùi, dọn dẹp)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-3.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q03_b.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q03_b.mp3"
     },
     {
       en: "A roof is being repaired.",
@@ -91,7 +91,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["roof (mái nhà)", "repair (sửa chữa)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-3.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q03_c.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q03_c.mp3"
     },
     {
       en: "A tree is being trimmed.",
@@ -99,7 +99,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["trim (cắt tỉa)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-3.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q03_d.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q03_d.mp3"
     },
 
     // QUESTION 4
@@ -109,7 +109,7 @@ window.DICTATION_LESSON = {
       grammar: "One of the + Danh từ số nhiều + is + V-ing: Một trong những ai đó đang làm gì.",
       vocab: ["wear (mặc, mang, đội, quàng)", "scarf (khăn choàng)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-4.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q04_a.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q04_a.mp3"
     },
     {
       en: "The women are talking to each other.",
@@ -117,7 +117,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["talk to each other (nói chuyện với nhau)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-4.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q04_b.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q04_b.mp3"
     },
     {
       en: "The man is pouring coffee into a cup.",
@@ -125,7 +125,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["pour into (rót vào trong)", "cup (tách, cốc)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-4.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q04_c.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q04_c.mp3"
     },
     {
       en: "The people are closing their menus.",
@@ -133,7 +133,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["menu (thực đơn)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-4.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q04_d.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q04_d.mp3"
     },
 
     // QUESTION 5
@@ -143,7 +143,7 @@ window.DICTATION_LESSON = {
       grammar: "hung là V3/ed của động từ hang.",
       vocab: ["notice (bảng thông báo, chú ý)", "post (cây cột)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-5.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q05_a.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q05_a.mp3"
     },
     {
       en: "The women are walking toward a doorway.",
@@ -151,7 +151,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["walk toward (đi bộ về phía)", "doorway (lối ra vào, cánh cửa)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-5.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q05_b.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q05_b.mp3"
     },
     {
       en: "The man is changing a bicycle tire.",
@@ -159,7 +159,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["change (thay thế)", "tire (lốp xe)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-5.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q05_c.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q05_c.mp3"
     },
     {
       en: "A basket is being removed from a cart.",
@@ -167,7 +167,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["remove from (lấy ra khỏi, dỡ ra khỏi)", "basket (cái rổ, giỏ)", "cart (xe đẩy hàng)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-5.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q05_d.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q05_d.mp3"
     },
 
     // QUESTION 6
@@ -177,7 +177,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["shop assistant (nhân viên bán hàng/hỗ trợ)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-6.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q06_a.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q06_a.mp3"
     },
     {
       en: "Some people are entering a supermarket.",
@@ -185,7 +185,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["enter (tiến vào, đi vào)", "supermarket (siêu thị)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-6.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q06_b.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q06_b.mp3"
     },
     {
       en: "A cashier is putting merchandise into a bag.",
@@ -193,7 +193,7 @@ window.DICTATION_LESSON = {
       grammar: "put into: đặt vào trong.",
       vocab: ["cashier (nhân viên thu ngân)", "merchandise (hàng hóa)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-6.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q06_c.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q06_c.mp3"
     },
     {
       en: "Some customers are waiting in line.",
@@ -201,7 +201,7 @@ window.DICTATION_LESSON = {
       grammar: "",
       vocab: ["customer (khách hàng)", "wait in line (xếp hàng chờ)"],
       image: "https://zenlishtoeic.vn/wp-content/uploads/2023/01/zenlish-6.png",
-      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/a98bdcf0449a18353a3021c04b0562d361c2e7cd/2019/t01_p1_q06_d.mp3"
+      audio: "https://raw.githubusercontent.com/snaplanguages/toeic/main/2019/t01_p1_q06_d.mp3"
     }
   ]
 };
