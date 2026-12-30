@@ -952,4 +952,3 @@ window.DICTATION_LESSON = {
     }
   ]
 };
-```[cite: 2]
