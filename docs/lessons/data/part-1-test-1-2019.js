@@ -1,4 +1,4 @@
-// Lưu file tại: data/part-1-test-1-2019.js
+
 window.DICTATION_LESSON = {
   title: "Part 1 – Test 1 (ETS 2019)",
   items: [
